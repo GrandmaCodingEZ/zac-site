@@ -1436,8 +1436,8 @@ function update(dt) {
   if (S.started && !S.done) S.dayTarget = 0.82 * S.setTotal / Math.max(1, S.total);   // dawn comes up as the window fills
   S.day += (S.dayTarget - S.day) * Math.min(1, dt * 0.9);
   if (S.started) S.lake = Math.min(1, S.lake + dt / 2.4); S.openF += (1 - S.setTotal / Math.max(1, S.total) - S.openF) * Math.min(1, dt * 2);   // the vault fills once, and stays full
-  S.mx += (S.tmx - S.mx) * Math.min(1, dt * 5); S.my += (S.tmy - S.my) * Math.min(1, dt * 5);
-  S.camx = reduced ? 0 : clamp(S.mx, -1.8, 1.8) * 0.5; S.camy = reduced ? 0 : clamp(S.my, -1.8, 1.8) * 0.5;      // the eye leans a little towards the pointer, so the high ground shifts against the low
+  S.mx += (S.tmx - S.mx) * Math.min(1, dt * 1.5); S.my += (S.tmy - S.my) * Math.min(1, dt * 1.5);
+  S.camx = reduced ? 0 : clamp(S.mx, -1.8, 1.8) * 0.12; S.camy = reduced ? 0 : clamp(S.my, -1.8, 1.8) * 0.12;      // the eye leans a little towards the pointer, so the high ground shifts against the low
   [S.gx, S.gy] = unlift(S.tmx, S.tmy);
   let allLit = true;
   for (const g of groups) {
