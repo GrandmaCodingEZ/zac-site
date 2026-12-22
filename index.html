@@ -7,7 +7,7 @@
 <meta name="description" content="Zachary Spencer is the founder of Zenith Co. and an accountancy student at the University of South Florida in Tampa. He runs paid ads for Florida tree service companies.">
 <link rel="canonical" href="https://zacharyspencer.dev/">
 <meta name="author" content="Zachary Spencer">
-<meta name="theme-color" content="#14281d">
+<meta name="theme-color" content="#2a1a10">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Zachary Spencer">
 <meta property="og:title" content="Zachary Spencer | Founder, Zenith Co.">
@@ -25,8 +25,10 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="me" href="https://www.linkedin.com/in/zachary-spencer-usf/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/pages.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/window/window.css?v=20261222b">
+<link rel="stylesheet" href="/window/plain.css?v=20261222b">
+<noscript><style>#plain{display:block!important}</style></noscript>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -76,22 +78,58 @@
 </script>
 </head>
 <body>
+<div id="stage"><canvas id="gl"></canvas><canvas id="fx" aria-label="A stained glass rose window lying in a desert ruin"></canvas></div>
+
+<header class="top">
+  <div class="brand pill">Zachary Spencer <span>· Tampa, FL</span></div>
+  <div class="tools">
+    <button id="replay" class="pill" type="button" aria-label="Break the window and let it build itself again">Rebuild</button>
+    <button id="sound" class="pill" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<div id="hand" role="group" aria-label="Sections"></div>
+
+<section id="gate">
+  <div>
+    <p class="eyebrow">zacharyspencer.dev</p>
+    <h1>Zachary Spencer</h1>
+    <p class="tag">Founder of Zenith Co. Paid ads for Florida tree service companies.</p>
+    <button id="begin" type="button" class="btn">Let the light in</button>
+    <button id="beginQuiet" type="button" class="quiet">Enter without sound</button>
+    <a class="quiet" style="margin-top:10px" href="#plain">Plain version of this site</a>
+  </div>
+</section>
+
+<aside id="panel" aria-hidden="true">
+  <div class="pin">
+    <button id="close" type="button">Close</button>
+    <div id="panelBody"></div>
+    <p class="foot">Close the card and its glass comes back. · <a href="#plain">Plain version</a></p>
+  </div>
+</aside>
+
+<p id="hint"></p>
+<div id="count"></div>
+<div id="progress"><i></i></div>
+<div id="plain" tabindex="-1">
 <header class="wrap site-head">
   <div class="name">Zachary Spencer <span>· Tampa, FL</span></div>
   <nav aria-label="Site">
     <a href="/about/">About</a>
     <a href="/writing/">Writing</a>
     <a href="#contact">Contact</a>
+    <a class="towin" href="#">Back to the window</a>
   </nav>
 </header>
 
 <main class="wrap">
   <div class="hero">
-    <h1>Zachary Spencer</h1>
+    <p class="ph1">Zachary Spencer</p>
     <p class="tagline">Founder of Zenith Co. I run paid ads for tree service companies in Florida.</p>
     <p class="lead">Google and Meta campaigns that bring in estimate requests, plus the follow-up so those requests turn into booked jobs. I work with a small number of owners across the state.</p>
-    <a class="btn" href="#contact">Get in touch</a>
-    <a class="btn ghost" href="/about/">About me</a>
+    <a class="pbtn" href="#contact">Get in touch</a>
+    <a class="pbtn ghost" href="/about/">About me</a>
   </div>
 
   <section id="about">
@@ -113,9 +151,9 @@
   <section id="how">
     <h2>How it works</h2>
     <div class="grid">
-      <div class="card"><strong>1. Quick call</strong>We talk through your service area, your crews, and what you're doing now for leads.</div>
-      <div class="card"><strong>2. Campaigns go live</strong>I build the ads and landing pages and run them in your area. You approve the budget before anything spends.</div>
-      <div class="card"><strong>3. Estimates come in</strong>Homeowner requests come to you by call and text. I follow up on the ones that don't answer so they don't go cold.</div>
+      <div class="pcard"><strong>1. Quick call</strong>We talk through your service area, your crews, and what you're doing now for leads.</div>
+      <div class="pcard"><strong>2. Campaigns go live</strong>I build the ads and landing pages and run them in your area. You approve the budget before anything spends.</div>
+      <div class="pcard"><strong>3. Estimates come in</strong>Homeowner requests come to you by call and text. I follow up on the ones that don't answer so they don't go cold.</div>
     </div>
   </section>
 
@@ -171,7 +209,22 @@
     <div class="legal"><a href="/about/">About</a> · <a href="/writing/">Writing</a> · <a href="https://www.linkedin.com/in/zachary-spencer-usf/" rel="me">LinkedIn</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></div>
     <div class="legal">© 2026 Zachary Spencer</div>
   </div>
-  <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6adf9d556118072e0e9b12c1" data-source="WEB_USER"></script>
 </footer>
+</div>
+
+<script>
+/* The plain version opens for #plain or any heading inside it, and closes when the address has neither. */
+(function () {
+  var p = document.getElementById('plain');
+  function sync() {
+    var h = location.hash.slice(1), t = h && document.getElementById(h), on = !!t && p.contains(t);
+    p.classList.toggle('open', on);
+    if (on) { if (t === p) p.scrollTop = 0; else t.scrollIntoView(); }
+  }
+  addEventListener('hashchange', sync); sync();
+})();
+</script>
+<script src="/window/window.js?v=20261222b"></script>
+<script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6adf9d556118072e0e9b12c1" data-source="WEB_USER"></script>
 </body>
 </html>
