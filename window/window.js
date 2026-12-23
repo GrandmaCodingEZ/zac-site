@@ -307,7 +307,7 @@ const ANGEL = { panes: [
   [0.011, 190, 0, [0,-0.13,0,0.06]],
 ] };
 // Made by blender/pack.py: for each piece that changes, where each of its states goes in the ground plate [x, y, w, h] and where it was packed [ax, ay].
-const STATES = {"w":2600,"h":2006,"aw":4096,"ah":2340,"items":{"door":{"1":[1748,714,438,378,2410,0]},"lid":{"1":[1808,1200,370,338,1932,416],"2":[1808,1182,382,388,1610,0],"3":[1808,1172,360,344,394,416]},"rock":{"1":[682,592,240,250,3682,1404],"2":[748,592,172,162,2570,1910],"3":[682,560,120,124,2830,2094],"4":[678,560,142,124,2952,2094],"5":[672,598,98,126,2368,2094],"6":[672,598,98,126,2468,2094],"7":[646,598,128,126,2568,2094],"8":[644,598,130,126,2698,2094],"9":[672,660,204,182,3690,1700],"10":[672,660,204,182,0,1910],"11":[672,662,204,180,206,1910],"12":[672,662,204,180,412,1910],"13":[674,642,202,200,408,1700],"14":[674,642,202,200,612,1700],"15":[674,648,202,208,0,1700],"16":[674,648,202,208,204,1700],"17":[746,658,156,162,2744,1910],"18":[746,654,156,166,2096,1910],"19":[746,658,156,162,2902,1910],"20":[746,658,156,162,3060,1910],"21":[746,658,156,164,2412,1910],"22":[746,654,156,166,2254,1910],"23":[748,660,154,162,3218,1910],"24":[746,658,156,162,3374,1910],"25":[730,658,172,170,976,1910],"26":[730,654,172,174,802,1910],"27":[730,660,172,168,1692,1910],"28":[730,658,172,170,1150,1910],"29":[720,658,182,170,1324,1910],"30":[720,652,182,176,618,1910],"31":[674,660,228,168,1866,1910],"32":[720,658,182,170,1508,1910],"33":[756,636,168,154,1572,2094],"34":[752,604,174,188,2298,1700],"35":[756,636,168,154,1742,2094],"36":[756,604,170,188,2474,1700],"37":[756,636,168,154,1912,2094],"38":[752,604,174,188,2646,1700],"39":[756,636,168,154,2082,2094],"40":[756,604,170,188,2822,1700],"41":[756,636,168,156,892,2094],"42":[752,604,174,188,2994,1700],"43":[756,636,168,156,1062,2094],"44":[756,604,170,188,3170,1700],"45":[756,636,168,156,1232,2094],"46":[752,604,174,188,3342,1700],"47":[756,636,168,156,1402,2094],"48":[756,604,170,188,3518,1700],"49":[746,636,178,162,3532,1910],"50":[746,604,180,194,816,1700],"51":[748,636,176,162,3712,1910],"52":[746,604,180,194,998,1700],"53":[748,636,176,162,3890,1910],"54":[748,604,178,194,1180,1700],"55":[748,636,176,162,0,2094],"56":[748,604,178,194,1360,1700],"57":[744,636,180,162,178,2094],"58":[744,604,182,194,1540,1700],"59":[744,636,180,162,360,2094],"60":[742,604,184,194,1724,1700],"61":[750,636,174,162,542,2094],"62":[750,604,176,194,1910,1700],"63":[752,636,172,162,718,2094],"64":[718,604,208,194,2088,1700]},"rune0":{"1":[1810,1202,58,58,868,2258]},"rune1":{"1":[1786,1258,112,118,3096,2094]},"rune2":{"1":[1808,1328,114,130,2252,2094]},"urn0":{"1":[352,1332,428,352,2850,0],"2":[362,1346,418,340,1512,416],"3":[364,1332,420,322,2318,764],"4":[364,1332,420,322,2740,764],"5":[340,1236,292,280,1858,1404],"6":[340,1236,414,414,0,0],"7":[340,1236,414,388,1994,0],"8":[340,1236,416,414,416,0],"9":[352,1400,392,286,1070,1404],"10":[352,1400,392,286,1464,1404],"11":[352,1336,392,350,3280,0],"12":[352,1338,392,348,3674,0],"13":[352,1352,392,334,2304,416],"14":[352,1352,392,334,2698,416],"15":[352,1340,392,346,0,416],"16":[352,1342,392,344,756,416]},"urn1":{"1":[504,1224,358,322,3162,764],"2":[436,1126,266,280,2152,1404],"3":[436,1222,400,326,1916,764],"4":[436,1220,400,328,1514,764],"5":[512,1272,352,274,2936,1404],"6":[520,1214,344,332,0,764],"7":[474,1272,390,274,3290,1404],"8":[436,1214,428,332,346,764],"9":[512,1212,352,304,3522,764],"10":[516,1212,348,304,0,1098],"11":[472,1212,392,304,350,1098],"12":[472,1212,392,304,744,1098],"13":[514,1212,350,304,1138,1098],"14":[520,1212,344,304,1490,1098],"15":[472,1212,392,304,1836,1098],"16":[468,1212,396,304,2230,1098]},"urn2":{"1":[586,1098,360,342,1150,416],"2":[594,1142,354,294,0,1404],"3":[594,1098,352,296,2628,1098],"4":[596,1098,350,296,2982,1098],"5":[536,1016,256,276,2420,1404],"6":[536,1016,386,390,834,0],"7":[536,1016,256,276,2678,1404],"8":[536,1016,386,390,1222,0],"9":[578,1146,352,296,3334,1098],"10":[586,1146,344,296,3688,1098],"11":[564,1108,366,334,3092,416],"12":[564,1108,366,334,3460,416],"13":[582,1148,348,294,356,1404],"14":[568,1148,362,294,706,1404],"15":[562,1112,368,330,776,764],"16":[564,1112,366,330,1146,764]}},"pieces":{"rock":[[760,600,62,70,350,2258],[716,608,52,64,510,2258],[688,638,72,62,564,2258],[710,672,66,72,282,2258],[756,668,70,62,638,2258],[766,644,78,60,788,2258]],"urn0":[[394,1402,150,88,3587,2094],[404,1340,140,108,3210,2094],[360,1338,119,104,3352,2094],[358,1408,80,80,76,2258]],"urn1":[[510,1244,74,82,0,2258],[510,1306,76,62,710,2258],[546,1280,110,88,3739,2094],[542,1242,110,84,3919,2094]],"urn2":[[636,1150,112,92,3473,2094],[624,1106,122,76,158,2258],[592,1110,66,86,3851,2094],[594,1176,94,68,414,2258]]}};
+const STATES = {"w":2600,"h":2006,"aw":4096,"ah":2342,"items":{"door":{"1":[1748,714,438,378,2396,0]},"mosaic":{"1":[1892,1160,370,438,0,0]},"rock":{"1":[682,592,240,250,2974,1432],"2":[748,592,172,162,1482,1926],"3":[684,560,116,122,2208,2098],"4":[678,560,142,124,2064,2098],"5":[672,598,98,126,1756,2098],"6":[672,608,98,116,2326,2098],"7":[672,598,102,126,1856,2098],"8":[672,598,102,126,1960,2098],"9":[672,660,204,182,2876,1728],"10":[672,660,204,182,3082,1728],"11":[672,662,204,180,3288,1728],"12":[672,662,204,180,3494,1728],"13":[672,642,204,200,3216,1432],"14":[672,642,204,200,3422,1432],"15":[672,644,204,198,3628,1432],"16":[672,644,204,198,3834,1432],"17":[746,658,156,162,1656,1926],"18":[746,652,156,168,760,1926],"19":[746,658,156,162,1814,1926],"20":[746,658,156,162,1972,1926],"21":[746,658,156,162,2130,1926],"22":[746,652,156,168,918,1926],"23":[748,660,154,160,0,2098],"24":[748,658,154,162,2288,1926],"25":[726,658,176,170,0,1926],"26":[726,652,176,176,3700,1728],"27":[728,660,174,168,1076,1926],"28":[730,658,172,170,178,1926],"29":[700,658,202,170,352,1926],"30":[700,652,202,176,3878,1728],"31":[674,660,228,168,1252,1926],"32":[700,658,202,170,556,1926],"33":[756,636,168,156,156,2098],"34":[752,604,174,188,1484,1728],"35":[756,636,168,156,326,2098],"36":[756,604,170,188,1660,1728],"37":[756,636,168,156,496,2098],"38":[752,604,174,188,1832,1728],"39":[756,636,168,156,666,2098],"40":[756,604,170,188,2008,1728],"41":[756,636,168,156,836,2098],"42":[752,604,174,188,2180,1728],"43":[756,636,168,156,1006,2098],"44":[756,604,170,188,2356,1728],"45":[756,636,168,154,1176,2098],"46":[752,604,174,188,2528,1728],"47":[756,636,168,154,1346,2098],"48":[756,604,170,188,2704,1728],"49":[746,636,178,162,2444,1926],"50":[746,604,180,196,0,1728],"51":[748,636,176,162,2624,1926],"52":[746,604,180,194,938,1728],"53":[748,636,176,162,2802,1926],"54":[748,604,178,196,182,1728],"55":[748,636,176,162,2980,1926],"56":[748,604,178,194,1120,1728],"57":[746,636,178,162,3158,1926],"58":[742,604,184,196,362,1728],"59":[746,636,178,162,3338,1926],"60":[744,604,182,194,1300,1728],"61":[750,636,174,162,3518,1926],"62":[750,604,176,196,548,1728],"63":[752,636,172,162,3694,1926],"64":[716,604,210,196,726,1728]},"shard0":{"2":[1786,1128,134,112,2558,2098]},"shard1":{"2":[1846,1268,130,114,2426,2098]},"shard2":{"2":[1978,1076,126,132,1628,2098]},"shard3":{"1":[2184,1140,42,54,1248,2260],"2":[2148,1124,110,146,1516,2098]},"shard4":{"2":[1884,1504,142,106,3016,2098]},"slot0":{"1":[2060,1290,84,110,2694,2098]},"slot1":{"1":[1984,1366,112,86,3761,2098]},"slot2":{"1":[2040,1418,92,108,2780,2098]},"slot3":{"1":[2110,1404,100,98,3281,2098]},"slot4":{"1":[2110,1264,110,162,3868,1926]},"urn0":{"1":[352,1332,428,352,3542,0],"2":[362,1346,418,340,1938,440],"3":[364,1332,418,322,2318,792],"4":[364,1332,420,322,2738,792],"5":[340,1236,292,278,1418,1432],"6":[340,1236,414,412,372,0],"7":[340,1236,412,388,1982,0],"8":[340,1236,416,412,788,0],"9":[352,1400,392,286,362,1432],"10":[352,1400,392,286,756,1432],"11":[352,1336,392,350,0,440],"12":[352,1338,392,348,394,440],"13":[352,1352,392,334,2358,440],"14":[352,1352,392,334,2752,440],"15":[352,1340,392,346,788,440],"16":[352,1342,392,344,1182,440]},"urn1":{"1":[504,1236,358,310,3160,792],"2":[436,1124,266,282,1150,1432],"3":[436,1222,400,326,1916,792],"4":[436,1220,400,328,1514,792],"5":[512,1272,352,274,2228,1432],"6":[520,1214,344,332,0,792],"7":[474,1272,390,274,2582,1432],"8":[436,1214,428,332,346,792],"9":[512,1212,352,304,3520,792],"10":[516,1212,348,304,0,1126],"11":[472,1212,392,304,350,1126],"12":[474,1212,390,304,744,1126],"13":[514,1212,350,304,1136,1126],"14":[518,1212,346,304,1488,1126],"15":[470,1212,394,304,1836,1126],"16":[468,1212,396,304,2232,1126]},"urn2":{"1":[586,1098,360,342,1576,440],"2":[594,1142,354,294,3330,1126],"3":[594,1016,352,378,2836,0],"4":[596,1016,350,378,3190,0],"5":[536,1016,256,276,1712,1432],"6":[536,1016,386,390,1206,0],"7":[536,1016,256,276,1970,1432],"8":[536,1016,386,390,1594,0],"9":[578,1146,352,296,2630,1126],"10":[586,1146,344,296,2984,1126],"11":[564,1108,366,334,3146,440],"12":[564,1108,366,334,3514,440],"13":[582,1148,348,294,3686,1126],"14":[570,1148,360,294,0,1432],"15":[562,1112,368,330,776,792],"16":[564,1112,366,330,1146,792]}},"pieces":{"rock":[[760,600,62,70,350,2260],[716,608,52,64,588,2260],[688,638,72,62,716,2260],[710,672,66,72,282,2260],[756,668,70,62,790,2260],[766,644,78,60,1084,2260]],"urn0":[[394,1402,150,88,3497,2098],[404,1340,140,108,2874,2098],[360,1338,119,104,3160,2098],[358,1408,80,80,76,2260]],"urn1":[[510,1244,74,82,0,2260],[510,1306,76,62,862,2260],[546,1280,110,88,3649,2098],[542,1242,110,84,3943,2098]],"urn2":[[636,1150,112,92,3383,2098],[624,1106,122,76,158,2260],[592,1110,66,86,3875,2098],[594,1176,94,68,414,2260]],"shard0":[[1828,1156,76,68,510,2260]],"shard1":[[1874,1302,80,62,940,2260]],"shard2":[[2006,1118,82,56,1164,2260]],"shard3":[[2182,1145,60,61,1022,2260]],"shard4":[[1898,1532,72,64,642,2260]]}};
 
 /* ---------- more geometry: field glass, clipping, fracture ---------- */
 const RING_C = 1.1, RING_W = 0.16, RING_OUT = 1.17, RF = 1.045;   // the stone ring the rose lies in
@@ -1297,6 +1297,9 @@ function puff(x, y, n, sp) {                     // a little cloud of kicked-up 
    x, y on the sand, z how high its top stands, r how near the pointer has to be. */
 const KEY_A = [-90, -18, 54, 126, -162].map(d => d * Math.PI / 180);
 const STAIR = { x: 1.48, y: -0.12, dx: 0.866, dy: -0.5, L: 0.7 };     // the stair down to the vault: where it starts, which way it runs, how long
+const MOS = { x: 2.15, y: 1.08, yaw: 0.22 }, SHARDS = [[1.53, 0.5, 2.5], [1.6, 0.87, 0.5], [1.94, 0.39, -0.35], [2.43, 0.47, 1.3], [1.7, 1.49, 3.7]];   // the floor mosaic, and where each point of its star lies: x, y, and which way it points (as modelled)
+const KITE = [[0.075, 0], [0.13, -36], [0.3, 0], [0.13, 36]].map(([r, d]) => [r * Math.cos(d * Math.PI / 180), r * Math.sin(d * Math.PI / 180)]), KITE_C = KITE.reduce((a, p) => a + p[0], 0) / 4;
+const GEMRGB = ['255,96,110', '120,160,255', '255,190,90', '110,235,150', '200,140,255'];
 const SPOTS = [                                   // four corners, each a few things on one theme; the sand between them is left alone
   { kind: 'sundial', x: -1.92, y: -0.5, z: 0.2, r: 0.3 },
   { kind: 'rock', x: -1.38, y: -0.86, z: 0.15, r: 0.2 },
@@ -1307,17 +1310,15 @@ const SPOTS = [                                   // four corners, each a few th
   { kind: 'urn', i: 0, x: -2.11, y: 1.031, z: 0.27, z0: 0.27, r: 0.24 },
   { kind: 'urn', i: 1, x: -1.808, y: 0.765, z: 0.23, z0: 0.23, r: 0.24 },
   { kind: 'urn', i: 2, x: -1.58, y: 0.432, z: 0.26, z0: 0.26, r: 0.24 },
-  { kind: 'tomb', x: 1.8, y: 0.92, z: 0.2, r: 0.27 },
-  { kind: 'rune', i: 0, x: 1.42, y: 0.6, z: 0.09, r: 0.1 },
-  { kind: 'rune', i: 1, x: 1.36, y: 0.84, z: 0.09, r: 0.1 },
-  { kind: 'rune', i: 2, x: 1.45, y: 1.12, z: 0.09, r: 0.1 },
+  { kind: 'mosaic', x: MOS.x, y: MOS.y, z: 0.05, r: 0.37 },
+  ...SHARDS.map((p, i) => ({ kind: 'shard', i, x: p[0], y: p[1], z: 0.03, r: 0.14 })),
   ...KEY_A.map((a, i) => ({ kind: 'key', i, x: Math.cos(a) * 1.09, y: Math.sin(a) * 1.09, z: 0.29, r: 0.13 })),
 ];
-const GOLD = [[255, 196, 60], [255, 214, 110], [226, 160, 40]], RUNE_ORDER = [2, 0, 1], RUNE_NOTE = [293.66, 369.99, 220];      // the marked stones answer in the order of the glass in the tomb
+const GOLD = [[255, 196, 60], [255, 214, 110], [226, 160, 40]];
 const STONE = [[176, 146, 108], [150, 122, 90], [196, 168, 130]], CLAY = [[150, 72, 36], [128, 58, 30], [172, 92, 50]], GEMS = ['hsla(352,90%,56%,.9)', 'hsla(222,90%,58%,.9)', 'hsla(38,95%,55%,.9)', 'hsla(140,70%,45%,.9)', 'hsla(275,80%,62%,.9)'];
-const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], lid: 0, lidBusy: false, seq: [], runeBusy: false, jolt: null, chime: 0, flareAt: -99, t0: 0, built: 0 };
+const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], mos: 0, fly: 0, mosBusy: false, jolt: null, chime: 0, flareAt: -99, t0: 0, built: 0 };
 function resetSpots() {
-  Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], lid: 0, lidBusy: false, seq: [], runeBusy: false, jolt: null, chime: 0, flareAt: -99, built: 0 });
+  Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], mos: 0, fly: 0, mosBusy: false, jolt: null, chime: 0, flareAt: -99, built: 0 });
   const rub = ST.rubble; ST.rubble = [];
   for (const name in ST.cur) if (ST.cur[name]) setState(name, 0);
   for (const r of rub) repaint(r.x - r.m, r.y - r.m, 2 * r.m, 2 * r.m, true);
@@ -1337,7 +1338,7 @@ function keyPetal(s) {                           // which petal a keystone stand
 function spotAt(ux, uy) {
   if (!plate.on || !S.started || ux * ux + uy * uy < 1.02) return null;
   let best = null, bd = 1;
-  for (const s of SPOTS) { const [px, py] = spotPos(s), d = Math.hypot(ux - px, uy - py) / s.r; if (d < bd) { bd = d; best = s; } }
+  for (const s of SPOTS) { if (s.kind === 'shard' && (M.mos | M.fly) >> s.i & 1) continue; const [px, py] = spotPos(s), d = Math.hypot(ux - px, uy - py) / s.r; if (d < bd) { bd = d; best = s; } }
   return best;
 }
 const later = (sec, fn) => M.later.push({ at: T + sec, fn });
@@ -1415,32 +1416,42 @@ function touchSpot(s, ux, uy) {
     }
     return;
   }
-  if (s.kind === 'tomb') {                       // the lid grinds aside a little further each time; once it is off, the next push sets it back
-    if (M.lidBusy) return;
-    const k = (M.lid + 1) % 4; M.lid = k; M.lidBusy = true; later(0.45, () => { M.lidBusy = false; });
-    S.shake = Math.max(S.shake, k === 3 || !k ? 0.7 : 0.35); Snd.tick(pn, 0); later(0.09, () => Snd.tick(pn, 1)); later(0.2, () => Snd.tick(pn, 0));
-    setState('lid', k); puff(gx, gy + 0.1, k === 3 ? 12 : 5, 0.35); chips(sx, sy, 2, STONE, 0.011, 0.5, true);
-    if (k === 3) later(0.25, () => { Snd.bell(196, 0.08, pn); Snd.bell(293.66, 0.06, pn); });
-    return;
+  if (s.kind === 'shard') { if (!((M.mos | M.fly) >> s.i & 1)) fetchShard(s.i); return; }
+  if (s.kind === 'mosaic') {
+    if (M.mos === 31) { if (!M.mosBusy) wakeMosaic(); return; }
+    const left = SPOTS.filter(u => u.kind === 'shard' && !((M.mos | M.fly) >> u.i & 1)).map(u => { const [px, py] = spotPos(u); return [Math.hypot(px - ux, py - uy), u]; }).sort((a, b) => a[0] - b[0]);
+    Snd.tick(pn, 2); jolt(s, ux, uy, 0.5);       // not whole yet: a blow on the floor itself calls home whichever missing point lies nearest it, so the star can be finished even where a point is out of reach
+    if (left.length) fetchShard(left[0][1].i);
   }
-  if (s.kind === 'rune') {                       // pressed in the right order, the three wake the window
-    if (M.runeBusy || M.seq.includes(s.i)) { Snd.tick(pn, 3); return; }
-    setState('rune' + s.i, 1);
-    if (s.i !== RUNE_ORDER[M.seq.length]) {      // wrong: it shows its colour for a moment, then they all go dark
-      M.runeBusy = true; Snd.tick(pn, 1);
-      later(0.5, () => { for (let i = 0; i < 3; i++) setState('rune' + i, 0); M.seq = []; M.runeBusy = false; Snd.tick(pn, 0); });
-      return;
-    }
-    M.seq.push(s.i); Snd.bell(RUNE_NOTE[s.i], 0.12, pn);
-    if (M.seq.length < 3) return;
-    M.runeBusy = true;
-    later(0.45, () => {
-      S.flare = 1; groups[0].lit = 2.4; Snd.bell(146.83, 0.16, 0);
-      for (let k = 0; k < 5; k++) later(0.16 * (k + 1), () => { const g = groups[1 + k]; g.lit = Math.max(g.lit, 2); Snd.bell(PETAL_NOTES[k], 0.12, pan(Math.cos((g.a0 + g.a1) / 2) * 0.6)); });
-      later(1.1, () => Snd.finale());
-    });
-    later(7, () => { for (let i = 0; i < 3; i++) setState('rune' + i, 0); M.seq = []; M.runeBusy = false; });
-  }
+}
+function fetchShard(i) {                         // a point of the star lifts out of the sand, turns to its place in the floor, and drops in alight
+  const bit = 1 << i, th = MOS.yaw + Math.PI / 2 + i * TAU / 5, ph = SHARDS[i][2], home = { x: MOS.x + KITE_C * Math.cos(th), y: MOS.y - KITE_C * Math.sin(th), z: 0.05, r: 0.2 };
+  const land = () => {
+    if (!(M.fly & bit)) return; M.fly &= ~bit; M.mos |= bit; setState('slot' + i, 1);
+    let n = 0; for (let b = 0; b < 5; b++) n += M.mos >> b & 1;
+    const [gx] = spotGround(home), pn = pan(gx), [sx, sy] = spotPos(home);
+    Snd.tick(pn, 6); Snd.bell(PETAL_NOTES[n - 1], 0.12, pn); M.glints.push({ s: home, t: 0, rgb: GEMRGB[i] }); jolt(home, sx + 0.1, sy - 0.1, 0.7); chips(sx, sy, 4, [GEMRGB[i].split(',').map(Number)], 0.007, 0.5, true);
+    if (M.mos === 31) later(0.45, wakeMosaic);
+  };
+  const src = SPOTS.find(u => u.kind === 'shard' && u.i === i), [g0x, g0y] = spotGround(src); M.fly |= bit; Snd.tick(pan(g0x), 4); puff(g0x, g0y, 4, 0.25);
+  const p = STATES.pieces && STATES.pieces['shard' + i] && STATES.pieces['shard' + i][0];
+  if (!p || !ST.ready || reduced) { setState('shard' + i, 2); later(0.12, land); return; }
+  setState('shard' + i, 2);
+  // the picture is hung by the middle of its own box, which is not quite the middle of the glass: allow for that so it lands true
+  const pts = KITE.map(([x, y]) => [(x - KITE_C) * Math.cos(ph) - y * Math.sin(ph), -((x - KITE_C) * Math.sin(ph) + y * Math.cos(ph))]), xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+  const ox = (Math.min(...xs) + Math.max(...xs)) / 2, oy = (Math.min(...ys) + Math.max(...ys)) / 2; let dr = ph - th; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+  const k = pxu(), wx = (p[0] + p[2] / 2) / k - PL.XW, wy = (p[1] + p[3] / 2) / k - PL.YH, tx = home.x + ox * Math.cos(dr) - oy * Math.sin(dr), ty = home.y + ox * Math.sin(dr) + oy * Math.cos(dr), far = Math.hypot(tx - wx, ty - wy);
+  const P = (x, y) => L.portrait ? [y, x] : [x, y], [x0, y0] = P(wx, wy), [x1, y1] = P(tx, ty);
+  bodies.push({ spr: p, pts: [], x: x0, y: y0, vx: 0, vy: 0, z: 0.02, vz: 0, rot: 0, vr: 0, tilt: 0, vt: 0, col: '', solid: true, delay: 0, life: 0, max: 40,
+    go: { x0, y0, x1, y1, r1: dr, h: 0.5 + far * 0.35, t: 0, dur: 0.72 + far * 0.34, fn: land } });
+}
+function wakeMosaic() {                          // the floor whole again: it lights, and the window answers with the same run of notes the three marked stones used to raise
+  M.mosBusy = true; if (ST.cur.mosaic !== 1) setState('mosaic', 1);
+  const ms = SPOTS.find(u => u.kind === 'mosaic'); M.glints.push({ s: ms, t: 0, rgb: '255,226,170', k: 1.6 });
+  S.flare = 1; groups[0].lit = 2.4; Snd.bell(146.83, 0.16, 0);
+  for (let k = 0; k < 5; k++) later(0.16 * (k + 1), () => { const g = groups[1 + k]; g.lit = Math.max(g.lit, 2); Snd.bell(PETAL_NOTES[k], 0.12, pan(Math.cos((g.a0 + g.a1) / 2) * 0.6)); });
+  later(1.1, () => Snd.finale());
+  later(2.6, () => { M.mosBusy = false; });
 }
 function updateSpots(dt) {
   for (let i = 0; i < 3; i++) M.fl[i] += (M.fire[i] - M.fl[i]) * Math.min(1, dt * 3.5);
@@ -1451,6 +1462,10 @@ function updateSpots(dt) {
   if (M.embers.length) M.embers = M.embers.filter(e => e.life < e.max);
   if (M.jolt && (M.jolt.t += dt) > 0.4) M.jolt = null;
   for (const r of M.glints) r.t += dt; if (M.glints.length) M.glints = M.glints.filter(r => r.t < 0.9);
+  if (S.done && !reduced && M.mos !== 31 && Math.random() < dt * 0.3) {      // now and then one of the loose points of the star catches the sun
+    const left = SPOTS.filter(u => u.kind === 'shard' && !((M.mos | M.fly) >> u.i & 1));
+    if (left.length) { const u = left[Math.floor(Math.random() * left.length)]; M.glints.push({ s: u, t: 0, rgb: GEMRGB[u.i], k: 0.45, a: 0.4 }); }
+  }
 }
 function blob(x, y, r, rgb, a) {                 // a soft round light, added to what is under it
   if (r <= 0 || a <= 0) return; const g = fx.createRadialGradient(x, y, 0, x, y, r);
@@ -1461,6 +1476,15 @@ function drawSpots() {
   if (!plate.on || !S.started) return;
   const { R } = L, X = L.cx, Y = L.cy, dk = 1 - clamp(S.day, 0, 1), at = (s, z) => { const [px, py] = spotPos(s, z); return [X + px * R, Y + py * R]; };
   fx.save();
+  if (ST.ready && dk > 0.05 && M.mos) {                                         // after dark the lit glass of the floor mosaic keeps its own light: its picture is added back over the dimmed ground
+    const k = pxu(), z = 0.05, sc = R / k / (1 - z / PL.D);
+    for (const name of ST.cur.mosaic === 1 ? ['mosaic'] : [0, 1, 2, 3, 4].filter(i => M.mos >> i & 1).map(i => 'slot' + i)) {
+      const it = STATES.items[name] && STATES.items[name][1]; if (!it) continue;
+      const [x, y] = at({ x: (it[0] + it[2] / 2) / k - PL.XW, y: (it[1] + it[3] / 2) / k - PL.YH, z });
+      fx.save(); fx.globalCompositeOperation = 'lighter'; fx.globalAlpha = Math.min(1, dk * 0.95); fx.translate(x, y); if (L.portrait) fx.transform(0, 1, 1, 0, 0, 0);
+      fx.drawImage(ST.im, it[4], it[5], it[2], it[3], -it[2] / 2 * sc, -it[3] / 2 * sc, it[2] * sc, it[3] * sc); fx.restore();
+    }
+  }
   for (const s of SPOTS) if (s.kind === 'key') {                                // the numeral cut into each keystone wakes when its petal is whole
     const k = keyPetal(s), g = groups[1 + k], [h, sa, l] = HUES[PAL.petals[k]], [x, y] = at(s), lit = clamp(g.lit, 0, 1) * (S.sel === k ? 0.35 : 1), hot = M.hov === s || S.band === k ? 1 : 0;
     fx.save(); fx.translate(x, y); fx.rotate(Math.atan2(y - Y, x - X) + (y > Y ? -1 : 1) * Math.PI / 2);
@@ -1483,7 +1507,7 @@ function drawSpots() {
     const pulse = 0.8 + 0.2 * Math.sin(T * 2.1) * Math.sin(T * 5.3), [x, y] = at({ x: STAIR.x + STAIR.dx * STAIR.L * 0.9, y: STAIR.y + STAIR.dy * STAIR.L * 0.9 }, -0.28);
     blob(x, y, R * 0.2, '255,140,50', M.dg * pulse * 0.35);
   }
-  for (const g of M.glints) { const u = g.t / 0.9, [x, y] = at(g.s, g.z); blob(x, y, R * (0.1 + 0.16 * u), g.rgb, (1 - u) * (1 - u) * 0.8); }
+  for (const g of M.glints) { const u = g.t / 0.9, [x, y] = at(g.s, g.z); blob(x, y, R * (0.1 + 0.16 * u) * (g.k || 1), g.rgb, (1 - u) * (1 - u) * (g.a || 0.8)); }
   fx.restore();
 }
 function blobH(x, y, r, h, s, l, a) {
@@ -1640,6 +1664,12 @@ function update(dt) {
   for (const b of bodies) {
     if (b.delay > 0) { b.delay -= dt; continue; }
     b.life += dt;
+    if (b.go) {                                   // carried along a set arc to a set place, turning to fit it
+      const g = b.go; g.t += dt; const u = Math.min(1, g.t / g.dur), e = u * u * (3 - 2 * u);
+      b.x = g.x0 + (g.x1 - g.x0) * e; b.y = g.y0 + (g.y1 - g.y0) * e; b.z = 0.02 + g.h * 4 * u * (1 - u); b.rot = g.r1 * e;
+      if (u >= 1) { b.max = b.life; g.fn(); }
+      continue;
+    }
     if (b.z > 0 || b.vz > 0) {                    // in the air: thrown, turning over
       b.vz -= 9 * dt; b.z += b.vz * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.tilt += b.vt * dt;
       if (b.z <= 0) { b.z = 0; landed++; if (b.vz < -1.3) { b.vz *= -0.3; b.z = 1e-4; b.vx *= 0.45; b.vy *= 0.45; b.vr *= 0.5; b.vt *= 0.5; } else { b.vz = 0; b.vx *= 0.5; b.vy *= 0.5; } }
