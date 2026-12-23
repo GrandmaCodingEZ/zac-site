@@ -6,7 +6,8 @@
 'use strict';
 const TAU = Math.PI * 2;
 const $ = s => document.querySelector(s);
-const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');   // the plate images sit beside this script, wherever the page is
+const BASE = ((document.currentScript && document.currentScript.src) || '').replace(/[^/]*$/, '');
+const VQ = (((document.currentScript && document.currentScript.src) || '').match(/\?.*$/) || [''])[0];   // the pictures carry the script's own version, so a new ground never meets an old script   // the plate images sit beside this script, wherever the page is
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -305,6 +306,8 @@ const ANGEL = { panes: [
   [0.011, 235, 0, [0.025,-0.318,0.018,-0.311,0.009,-0.307,0,-0.305,-0.009,-0.307,-0.018,-0.311,-0.025,-0.318]],
   [0.011, 190, 0, [0,-0.13,0,0.06]],
 ] };
+// Made by blender/pack.py: for each piece that changes, where each of its states goes in the ground plate [x, y, w, h] and where it was packed [ax, ay].
+const STATES = {"w":2600,"h":2006,"aw":2048,"ah":970,"items":{"door":{"1":[1748,714,440,378,582,0]},"jar0":{"1":[688,1228,206,218,0,752],"2":[688,1228,234,222,1656,400]},"jar1":{"1":[670,1332,214,172,444,752],"2":[656,1310,234,216,208,752]},"lid":{"1":[1810,1204,368,334,374,400],"2":[1808,1192,382,378,1024,0],"3":[1808,1192,360,324,1026,400]},"rock":{"1":[646,510,280,332,744,400],"2":[682,544,266,298,1388,400],"3":[582,504,366,354,1408,0],"4":[576,504,372,350,0,400]},"rune0":{"1":[1810,1200,92,128,778,752]},"rune1":{"1":[1786,1292,114,84,950,752]},"rune2":{"1":[1804,1318,116,140,660,752]},"well":{"1":[492,1214,290,398,0,0],"2":[496,1410,72,70,1066,752],"3":[490,1218,288,388,292,0],"4":[494,1388,76,94,872,752]}}};
 
 /* ---------- more geometry: field glass, clipping, fracture ---------- */
 const RING_C = 1.1, RING_W = 0.16, RING_OUT = 1.17, RF = 1.045;   // the stone ring the rose lies in
@@ -486,7 +489,7 @@ vec3 scene(vec2 p, float soft){
     float lit = smoothstep(-.2, .9, dot(p / r0, vec2(.676, .737)));                        // the side of the shaft that faces the sun
     vec3 sh = wall * (vec3(.05, .06, .11) + a * mix(vec3(1.3, .6, .28), vec3(1.2, 1., .76), b) * lit * 1.3 * exp(-z * 2.6) + a * vec3(.16, .17, .26) * exp(-z * 1.1));
     sh += c * vec3(1., .66, .34) * (.05 + .3 * exp(-r * r * 14.)) * (1. - exp(-z * .8));                           // whatever is glowing at the bottom
-    float zl = mix(1.7, .13, uLake * uLake * (3. - 2. * uLake)), rl = 1. / (2. * zl + 1.);          // how far down the lake's surface is, and so how wide it looks from up here
+    float zl = mix(1.7, .022, uLake * uLake * (3. - 2. * uLake)), rl = 1. / (2. * zl + 1.);          // how far down the lake's surface is, and so how wide it looks from up here
     sh += wall * vec3(1.6, .46, .08) * smoothstep(0., .2, uLake) * exp(-max(zl - z, 0.) * 4.5);      // its light on the wall above it
     c = uLake > .001 ? mix(sh, lakeC(p * (2. * zl + 1.), a), smoothstep(rl + .012, rl - .012, r)) : sh;
   }
@@ -889,12 +892,49 @@ function loadPlate() {
       gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hi);
       gl.activeTexture(gl.TEXTURE0);
-      plate.w = im.naturalWidth; plate.on = true;
+      plate.w = im.naturalWidth; plate.im = im; plate.hi = hi; plate.hx = x; plate.on = true; loadStates();
     } catch (e) { console.warn('ground plate not used:', e.message); gl.activeTexture(gl.TEXTURE0); }
   };
-  im.onload = hi.onload = done; im.src = BASE + 'plate.jpg'; hi.src = BASE + 'height.png';
+  im.onload = hi.onload = done; im.src = BASE + 'plate.jpg' + VQ; hi.src = BASE + 'height.png' + VQ;
 }
 loadPlate();
+// Pieces of the ground that change (a jar broken, a lid slid aside) were each rendered in every state they can be in. Setting a state
+// pastes that render into the plate, and its heights into the height map, so the change is part of the ground and lit like the rest of it.
+const ST = { ready: false, cur: {}, cv: {}, hv: {}, box: {}, rc: {}, rh: {} };
+function loadStates() {
+  if (typeof STATES === 'undefined' || STATES.w !== plate.w) return;
+  const ims = ['states.jpg', 'states_m.png', 'states_h.png'].map(f => { const i = new Image(); i.src = BASE + f + VQ; return i; }); let n = 0;
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const done = () => {
+    if (++n < 3) return; const [a, m, hh] = ims;
+    try {
+      for (const name in STATES.items) {
+        const it = STATES.items[name]; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; ST.cv[name] = {}; ST.hv[name] = {};
+        for (const k in it) {
+          const [x, y, w, h, ax, ay] = it[k], c = mk(w, h), q = c.getContext('2d'), ch = mk(w / 2, h / 2), qh = ch.getContext('2d');
+          q.drawImage(a, ax, ay, w, h, 0, 0, w, h); q.globalCompositeOperation = 'destination-in'; q.drawImage(m, ax, ay, w, h, 0, 0, w, h);
+          qh.drawImage(hh, ax / 2, ay / 2, w / 2, h / 2, 0, 0, w / 2, h / 2); qh.globalCompositeOperation = 'destination-in'; qh.drawImage(m, ax, ay, w, h, 0, 0, w / 2, h / 2);
+          ST.cv[name][k] = c; ST.hv[name][k] = ch; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h);
+        }
+        ST.box[name] = [x0, y0, x1 - x0, y1 - y0]; ST.rc[name] = mk(x1 - x0, y1 - y0); ST.rh[name] = mk((x1 - x0) / 2, (y1 - y0) / 2);
+      }
+      ST.ready = true; for (const name in ST.cur) if (ST.cur[name]) setState(name, ST.cur[name]);
+    } catch (e) { console.warn('ground states not used:', e.message); }
+  };
+  for (const i of ims) i.onload = done;
+}
+function setState(name, k) {
+  ST.cur[name] = k; if (!ST.ready || !ST.box[name]) return;
+  const [x, y, w, h] = ST.box[name], it = STATES.items[name][k], c = ST.rc[name], q = c.getContext('2d'), hc = ST.rh[name], hq = hc.getContext('2d');
+  q.drawImage(plate.im, x, y, w, h, 0, 0, w, h); if (it) q.drawImage(ST.cv[name][k], it[0] - x, it[1] - y);
+  hq.drawImage(plate.hi, x / 2, y / 2, w / 2, h / 2, 0, 0, w / 2, h / 2); if (it) hq.drawImage(ST.hv[name][k], (it[0] - x) / 2, (it[1] - y) / 2);
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, plate.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texSubImage2D(gl.TEXTURE_2D, 0, x / 2, y / 2, gl.RGBA, gl.UNSIGNED_BYTE, hc); gl.activeTexture(gl.TEXTURE0);
+  const sc = plate.hw / plate.hi.naturalWidth, gx = Math.floor(x / 2 * sc), gy = Math.floor(y / 2 * sc), gw = Math.min(plate.hw - gx, Math.ceil(w / 2 * sc) + 1), gh = Math.min(plate.hh - gy, Math.ceil(h / 2 * sc) + 1);
+  plate.hx.drawImage(hc, x / 2 * sc, y / 2 * sc, w / 2 * sc, h / 2 * sc);                    // and the coarse copy the page itself reads heights from
+  const d = plate.hx.getImageData(gx, gy, gw, gh).data;
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) plate.hm[(gy + j) * plate.hw + gx + i] = d[(j * gw + i) * 4] / 255 * (PL.Z1 - PL.Z0) + PL.Z0;
+}
 function plateZ(wx, wy) { return plate.hm[(clamp((wy / (2 * PL.YH) + 0.5) * plate.hh, 0, plate.hh - 1) | 0) * plate.hw + (clamp((wx / (2 * PL.XW) + 0.5) * plate.hw, 0, plate.hw - 1) | 0)]; }
 function plateAt(x, y) {                        // for a spot on the ground: where it sits in the plate, and how high it is
   const px = L.portrait ? y : x, py = L.portrait ? x : y; let wx = px, wy = py, z = 0;
@@ -996,7 +1036,7 @@ function layout() {
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   Object.assign(L, { W, H, dpr, gs: clamp(Math.min(dpr, Math.sqrt(3.2e6 / (W * H))), 0.75, 2) });
   const wide = W >= 700;
-  L.R = wide ? Math.min(W * 0.33, H * 0.345) : Math.min(W * 0.42, H * 0.27); L.cx = W / 2; L.cy = wide ? H * 0.435 : H * 0.4;
+  L.R = wide ? Math.min(W * 0.213, H * 0.345) : Math.min(W * 0.42, H * 0.27); L.cx = W / 2; L.cy = wide ? H * 0.435 : H * 0.4;
   L.portrait = W < H;
   L.x0 = -L.cx / L.R; L.x1 = (W - L.cx) / L.R; L.y0 = -L.cy / L.R; L.y1 = (H - L.cy) / L.R;
   L.cw = Math.max(3.6, L.R * 0.0105);
@@ -1186,22 +1226,31 @@ function puff(x, y, n, sp) {                     // a little cloud of kicked-up 
    Things standing in the ruin that answer when touched. Each is a place in the rendered ground:
    x, y on the sand, z how high its top stands, r how near the pointer has to be. */
 const KEY_A = [-90, -18, 54, 126, -162].map(d => d * Math.PI / 180);
-const STAIR = { x: 1.42, y: 0.4, dx: 0.643, dy: 0.766, L: 0.85 };     // the stair down to the vault: where it starts, which way it runs, how long
-const SPOTS = [
-  { kind: 'brazier', i: 0, x: 1.42, y: -0.85, z: 0.33, r: 0.16, name: 'Brazier' },
-  { kind: 'brazier', i: 1, x: -1.45, y: 0.2, z: 0.33, r: 0.16, name: 'Brazier' },
-  { kind: 'brazier', i: 2, x: -1.45, y: -0.85, z: 0.33, r: 0.16, name: 'Brazier' },
-  { kind: 'well', x: -1.7, y: 0.85, z: 0.2, r: 0.23, name: 'Old well' },
-  { kind: 'obelisk', x: -1.75, y: -0.4, z: 0.6, r: 0.22, name: 'Sundial' },
-  { kind: 'stele', x: 1.72, y: 0.1, z: 0.4, r: 0.19, name: 'Inscribed stone' },
-  { kind: 'arch', x: 1.85, y: -0.42, z: 0.8, r: 0.3, name: 'Wind gate' },
-  { kind: 'tomb', x: -2.15, y: 0.7, z: 0.2, r: 0.26, name: 'Sarcophagus' },
-  { kind: 'door', x: STAIR.x + STAIR.dx * 0.5, y: STAIR.y + STAIR.dy * 0.5, z: -0.15, r: 0.34, name: 'Sealed door' },
-  ...KEY_A.map((a, i) => ({ kind: 'key', i, x: Math.cos(a) * 1.09, y: Math.sin(a) * 1.09, z: 0.29, r: 0.13, name: '' })),
+const STAIR = { x: 1.48, y: -0.12, dx: 0.866, dy: -0.5, L: 0.7 };     // the stair down to the vault: where it starts, which way it runs, how long
+const SPOTS = [                                   // four corners, each a few things on one theme; the sand between them is left alone
+  { kind: 'sundial', x: -1.92, y: -0.5, z: 0.2, r: 0.3 },
+  { kind: 'rock', x: -1.38, y: -0.86, z: 0.15, r: 0.2 },
+  { kind: 'brazier', i: 0, x: 1.4, y: -0.66, z: 0.33, r: 0.16 },
+  { kind: 'brazier', i: 1, x: 1.78, y: -0.76, z: 0.33, r: 0.16 },
+  { kind: 'brazier', i: 2, x: 1.95, y: 0.13, z: 0.33, r: 0.16 },
+  { kind: 'door', x: STAIR.x + STAIR.dx * 0.42, y: STAIR.y + STAIR.dy * 0.42, z: -0.15, r: 0.27 },
+  { kind: 'well', x: -1.86, y: 0.95, z: 0.25, r: 0.25 },
+  { kind: 'gong', x: -1.6, y: 0.42, z: 0.17, r: 0.19 },
+  { kind: 'jar', i: 0, x: -1.33, y: 0.86, z: 0.15, r: 0.105 },
+  { kind: 'jar', i: 1, x: -1.42, y: 1.07, z: 0.15, r: 0.105 },
+  { kind: 'tomb', x: 1.8, y: 0.92, z: 0.2, r: 0.27 },
+  { kind: 'rune', i: 0, x: 1.42, y: 0.6, z: 0.09, r: 0.1 },
+  { kind: 'rune', i: 1, x: 1.36, y: 0.84, z: 0.09, r: 0.1 },
+  { kind: 'rune', i: 2, x: 1.45, y: 1.12, z: 0.09, r: 0.1 },
+  ...KEY_A.map((a, i) => ({ kind: 'key', i, x: Math.cos(a) * 1.09, y: Math.sin(a) * 1.09, z: 0.29, r: 0.13 })),
 ];
-const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, seen: new Set(), later: [], embers: [], ripples: [], pulses: [], mites: [], loreAt: -1, flareAt: -99, t0: 0, built: 0 };
-const loreEl = document.createElement('div'); loreEl.id = 'lore'; loreEl.setAttribute('role', 'status'); document.body.appendChild(loreEl);
-function resetSpots() { Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], ripples: [], pulses: [], mites: [], loreAt: -1, flareAt: -99, built: 0 }); loreEl.classList.remove('on'); }
+const BUCKET = { x: -1.896, y: 1.098, z: 0.33 }, RUNE_ORDER = [2, 0, 1], RUNE_NOTE = [293.66, 369.99, 220];      // the marked stones answer in the order of the glass in the tomb
+const STONE = [[176, 146, 108], [150, 122, 90], [196, 168, 130]], CLAY = [[150, 72, 36], [128, 58, 30], [172, 92, 50]], GEMS = ['hsla(352,90%,56%,.9)', 'hsla(222,90%,58%,.9)', 'hsla(38,95%,55%,.9)', 'hsla(140,70%,45%,.9)', 'hsla(275,80%,62%,.9)'];
+const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], ripples: [], glints: [], rock: 0, jar: [0, 0], lid: 0, lidBusy: false, well: 0, wellBusy: false, seq: [], runeBusy: false, gong: [], gongAt: -9, flareAt: -99, t0: 0, built: 0 };
+function resetSpots() {
+  Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], ripples: [], glints: [], rock: 0, jar: [0, 0], lid: 0, lidBusy: false, well: 0, wellBusy: false, seq: [], runeBusy: false, gong: [], gongAt: -9, flareAt: -99, built: 0 });
+  for (const name in ST.cur) if (ST.cur[name]) setState(name, 0);
+}
 function spotPos(s, z) {                         // where it shows on screen: tall things lean away from the eye, as the ground does
   const zz = z === undefined ? s.z : z, k = 1 - zz / PL.D, sh = zz / (PL.D - zz);
   const wx = s.x / k - (L.portrait ? S.camy : S.camx) * sh, wy = s.y / k - (L.portrait ? S.camx : S.camy) * sh;
@@ -1219,50 +1268,104 @@ function spotAt(ux, uy) {
   for (const s of SPOTS) { const [px, py] = spotPos(s), d = Math.hypot(ux - px, uy - py) / s.r; if (d < bd) { bd = d; best = s; } }
   return best;
 }
-const spotName = s => s.kind === 'key' ? SECTIONS[keyPetal(s)].label : s.kind === 'brazier' && M.fire[s.i] ? 'Brazier · burning' : s.kind === 'door' && M.door ? 'Vault door · open' : s.name;
 const later = (sec, fn) => M.later.push({ at: T + sec, fn });
+function chips(sx, sy, n, cols, size, sp, solid) {   // bits knocked off something: thrown up and out, to lie where they land until swept aside
+  if (reduced) return;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, v = sp * (0.35 + 0.65 * Math.random()), m = 3 + (Math.random() * 3 | 0), sz = size * (0.45 + 0.75 * Math.random()), a0 = Math.random() * TAU, pts = [];
+    for (let j = 0; j < m; j++) { const q = a0 + j / m * TAU + (Math.random() - 0.5) * 0.7, rr = sz * (0.6 + 0.5 * Math.random()); pts.push([Math.cos(q) * rr, Math.sin(q) * rr]); }
+    const c = cols[(Math.random() * cols.length) | 0], sh = 0.84 + 0.28 * Math.random();
+    bodies.push({ pts, x: sx + Math.cos(a) * 0.03, y: sy + Math.sin(a) * 0.03, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8, z: 0.02, vz: 1.4 + 2.2 * Math.random(), rot: a0, vr: (Math.random() - 0.5) * 14, tilt: 0, vt: (Math.random() - 0.5) * 16,
+      col: solid ? `rgb(${c.map(q => Math.min(255, Math.round(q * sh))).join(',')})` : c, solid, delay: 0, life: 0, max: 14 + Math.random() * 10 });
+  }
+}
 function touchSpot(s) {
-  const [gx, gy] = spotGround(s), pn = pan(gx); M.seen.add(s);
+  const [gx, gy] = spotGround(s), pn = pan(gx), [sx, sy] = spotPos(s);
   if (s.kind === 'key') { const k = keyPetal(s), g = groups[1 + k]; if (S.done || g.state === 'lit') playCard(k); else Snd.tick(pn, 3); return; }
-  if (s.kind === 'brazier') {
+  if (s.kind === 'brazier') {                    // light all three and the vault door opens
     const on = M.fire[s.i] = M.fire[s.i] ? 0 : 1, n = M.fire[0] + M.fire[1] + M.fire[2];
     Snd.hiss(pn); Snd.tick(pn, on ? 6 : 1);
-    log(on ? `<b>brazier</b> lit, ${n} of 3` : '<b>brazier</b> out', true);
-    if (n === 3 && !M.door) { M.door = 1; later(0.5, () => { const d = SPOTS.find(q => q.kind === 'door'), [dx, dy] = spotGround(d); S.shake = 0.7; puff(dx, dy, 14, 0.5); Snd.bell(98, 0.16, pan(dx)); Snd.bell(147, 0.08, pan(dx)); log('<b>vault</b> the stair door grinds open', true); }); }
-    else if (n < 3 && M.door) { M.door = 0; later(0.3, () => { S.shake = 0.4; Snd.tick(0.5, 0); log('<b>vault</b> the door falls shut', true); }); }
-    return;
-  }
-  if (s.kind === 'well') {                       // a pebble goes down; a moment later, the water answers
-    Snd.tick(pn, 9);
-    later(0.7, () => { M.ripples.push({ t: 0 }); Snd.tick(pn, 0); Snd.bell(196, 0.05, pn); });
-    return;
-  }
-  if (s.kind === 'obelisk') {                    // the sundial turns the hour: morning, dusk, night
-    M.pulses.push({ s, t: 0 });
-    if (S.done) { M.hour = (M.hour + 1) % 3; S.dayTarget = [1, 0.4, 0.08][M.hour]; log(`<b>sundial</b> ${['morning', 'dusk', 'night'][M.hour]}`, true); }
-    Snd.bell([146.83, 110, 98][M.hour], 0.13, pn);
-    return;
-  }
-  if (s.kind === 'stele') {
-    loreEl.innerHTML = `<b>Inscribed stone</b>` + (S.done ? `<span>${S.total} panes, drawn up molten from the vault below${M.built ? ` in ${Math.round(M.built)} seconds` : ''}.</span>` : `<span>The glass is not yet whole.</span>`) + `<span>Zachary Spencer made this. MMXXVI.</span>`;
-    M.loreAt = T; loreEl.classList.add('on'); Snd.ui();
-    return;
-  }
-  if (s.kind === 'arch') {                       // wind comes through the gate and brings a tumbleweed with it
-    Snd.hiss(pn);
-    for (let i = 0; i < 9; i++) later(i * 0.05, () => puff(gx - 0.5 + i * 0.12, gy + (Math.random() - 0.5) * 0.12, 3, 0.35));
-    if (weeds.length < 6) weeds.push({ x: gx - 0.55, y: gy + 0.03, vx: 1.7, vy: (Math.random() - 0.5) * 0.2, wind: 0.75 + Math.random() * 0.3, r: 0.09 + Math.random() * 0.04, z: 0.02, vz: 1.8, rot: 0, k: (Math.random() * 3) | 0 });
-    return;
-  }
-  if (s.kind === 'tomb') {                       // something small was living under the lid
-    puff(gx, gy, 9, 0.4); Snd.tick(pn, 2);
-    for (let i = 0; i < 4; i++) later(0.08 + i * 0.09, () => Snd.tick(pn + (Math.random() - 0.5) * 0.3, 8 + Math.random() * 5));
-    if (!reduced) for (let i = 0; i < 11 && M.mites.length < 40; i++) { const a = Math.random() * TAU; M.mites.push({ x: gx + Math.cos(a) * 0.1, y: gy + Math.sin(a) * 0.08, a, v: 0.5 + Math.random() * 0.5, life: -Math.random() * 0.25, max: 1.1 + Math.random() * 0.9, w: Math.random() * 9 }); }
+    if (n === 3 && !M.door) { M.door = 1; later(0.5, () => { if (!M.door) return; const d = SPOTS.find(q => q.kind === 'door'), [dx, dy] = spotGround(d); setState('door', 1); S.shake = 0.7; puff(dx, dy, 14, 0.5); Snd.bell(98, 0.16, pan(dx)); Snd.bell(147, 0.08, pan(dx)); }); }
+    else if (n < 3 && M.door) { M.door = 0; later(0.3, () => { if (M.door) return; setState('door', 0); S.shake = 0.4; Snd.tick(0.5, 0); }); }
     return;
   }
   if (s.kind === 'door') {
-    if (M.door) { if (T - M.flareAt > 6) { M.flareAt = T; S.flare = 1; Snd.finale(); log('<b>vault</b> light comes up through the glass', true); } else Snd.tick(pn, 4); }
-    else { S.shake = 0.3; puff(gx, gy, 6, 0.3); Snd.tick(pn, 0); later(0.16, () => Snd.tick(pn, 0)); log('<b>vault</b> sealed. three braziers stand cold', true); }
+    if (M.door) { if (T - M.flareAt > 6) { M.flareAt = T; S.flare = 1; Snd.finale(); } else Snd.tick(pn, 4); }
+    else { S.shake = 0.3; puff(gx, gy, 6, 0.3); Snd.tick(pn, 0); later(0.16, () => Snd.tick(pn, 0)); }
+    return;
+  }
+  if (s.kind === 'sundial') {                    // the sundial turns the hour: morning, dusk, night
+    if (S.done) { M.hour = (M.hour + 1) % 3; S.dayTarget = [1, 0.4, 0.08][M.hour]; }
+    Snd.bell([146.83, 110, 98][M.hour], 0.13, pn);
+    return;
+  }
+  if (s.kind === 'rock') {                       // every blow knocks chips off; every second one, a piece comes away; at the last it splits on what was inside
+    const was = ST.cur.rock || 0, [cx, cy] = spotPos(s, 0.12);
+    if (was >= 4) { Snd.bell([523.25, 587.33, 659.25, 783.99, 880][M.rock++ % 5], 0.09, pn); M.glints.push({ s, t: 0, rgb: '255,236,200' }); return; }
+    const k = Math.min(4, ++M.rock >> 1), brk = k > was;
+    Snd.tick(pn, 1); later(0.03, () => Snd.tick(pn, 4 + Math.random() * 3)); S.shake = Math.max(S.shake, brk ? 0.6 : 0.25);
+    chips(cx, cy, brk ? 13 : 5, STONE, 0.017, brk ? 1.1 : 0.8, true); puff(gx, gy, brk ? 8 : 3, 0.3);
+    if (brk) { setState('rock', k); Snd.tick(pn, 0); }
+    if (brk && k === 4) later(0.15, () => { Snd.bell(523.25, 0.1, pn); Snd.bell(783.99, 0.07, pn); Snd.bell(1046.5, 0.05, pn); S.flare = Math.max(S.flare, 0.35); M.glints.push({ s, t: 0, rgb: '255,236,200' }); });
+    return;
+  }
+  if (s.kind === 'gong') {                       // the one thing here that plainly asks to be struck: everything loose on the ground jumps
+    Snd.bell(73.42, 0.3, pn); Snd.bell(110, 0.12, pn); Snd.tick(pn, 0); S.shake = Math.max(S.shake, 0.3); M.gongAt = T;
+    for (const b of bodies) if (b.delay <= 0 && b.z <= 0) { b.vz = 0.9 + Math.random() * 0.9; b.z = 1e-4; b.vr += (Math.random() - 0.5) * 8; b.max = Math.max(b.max, b.life + 6); }
+    for (const w of weeds) { w.vz = Math.max(w.vz, 1.6); w.z = Math.max(w.z, 0.01); }
+    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; puff(gx + Math.cos(a) * 0.3, gy + Math.sin(a) * 0.24, 2, 0.25); }
+    M.gong = M.gong.filter(t => T - t < 2.6); M.gong.push(T);
+    if (M.gong.length >= 3) { M.gong = []; later(0.12, () => { Snd.bell(55, 0.34, pn); Snd.bell(82.41, 0.16, pn); S.shake = 1; S.flare = Math.max(S.flare, 0.5); }); }
+    return;
+  }
+  if (s.kind === 'well') {                       // the bucket goes down, the water answers, and it comes back up with whatever it found
+    if (M.wellBusy) { Snd.tick(pn, 3); return; }
+    const b = { x: BUCKET.x, y: BUCKET.y }, [bx, by] = spotPos(b, BUCKET.z), [bgx, bgy] = spotGround(b), had = M.well; M.wellBusy = true;
+    if (had === 2) { puff(bgx, bgy, 6, 0.25); Snd.hiss(pn); }                                  // what it held is tipped out first
+    else if (had === 3) { chips(bx, by, 6, GEMS, 0.03, 0.7, false); Snd.bell(659.25, 0.07, pn); }
+    else if (had === 4) { chips(bx, by, 7, [[255, 196, 60], [255, 214, 110], [226, 160, 40]], 0.02, 0.8, true); Snd.bell(880, 0.07, pn); }
+    M.well = 1; setState('well', 1); Snd.tick(pn, 9);
+    later(0.75, () => { M.ripples.push({ t: 0 }); Snd.tick(pn, 0); Snd.bell(196, 0.05, pn); });
+    later(2.0, () => {
+      const q = Math.random(), k = q < 0.06 ? 4 : q < 0.32 ? 3 : 2; M.well = k; M.wellBusy = false; setState('well', k); Snd.tick(pn, 5); later(0.07, () => Snd.tick(pn, 2));
+      if (k === 4) { Snd.bell(523.25, 0.12, pn); Snd.bell(783.99, 0.09, pn); Snd.bell(1046.5, 0.06, pn); S.flare = Math.max(S.flare, 0.45); M.glints.push({ s: b, z: BUCKET.z, t: 0, rgb: '255,214,120' }); }
+      else if (k === 3) { Snd.bell(659.25, 0.07, pn); M.glints.push({ s: b, z: BUCKET.z, t: 0, rgb: '220,230,255' }); }
+    });
+    return;
+  }
+  if (s.kind === 'jar') {                        // one knock cracks it, the next breaks it
+    const n = M.jar[s.i];
+    if (n >= 2) { Snd.tick(pn, 2); puff(gx, gy, 2, 0.2); return; }
+    M.jar[s.i] = n + 1; setState('jar' + s.i, n + 1); chips(sx, sy, n ? 12 : 4, CLAY, 0.02, n ? 0.9 : 0.6, true);
+    Snd.tick(pn, 11); later(0.04, () => Snd.tick(pn, 7));
+    if (n) { Snd.shatter(pn, false); puff(gx, gy, 7, 0.35); S.shake = Math.max(S.shake, 0.4); }
+    return;
+  }
+  if (s.kind === 'tomb') {                       // the lid grinds aside a little further each time; once it is off, the next push sets it back
+    if (M.lidBusy) return;
+    const k = (M.lid + 1) % 4; M.lid = k; M.lidBusy = true; later(0.45, () => { M.lidBusy = false; });
+    S.shake = Math.max(S.shake, k === 3 || !k ? 0.7 : 0.35); Snd.tick(pn, 0); later(0.09, () => Snd.tick(pn, 1)); later(0.2, () => Snd.tick(pn, 0));
+    setState('lid', k); puff(gx, gy + 0.1, k === 3 ? 12 : 5, 0.35); chips(sx, sy, 2, STONE, 0.011, 0.5, true);
+    if (k === 3) later(0.25, () => { Snd.bell(196, 0.08, pn); Snd.bell(293.66, 0.06, pn); });
+    return;
+  }
+  if (s.kind === 'rune') {                       // pressed in the right order, the three wake the window
+    if (M.runeBusy || M.seq.includes(s.i)) { Snd.tick(pn, 3); return; }
+    setState('rune' + s.i, 1);
+    if (s.i !== RUNE_ORDER[M.seq.length]) {      // wrong: it shows its colour for a moment, then they all go dark
+      M.runeBusy = true; Snd.tick(pn, 1);
+      later(0.5, () => { for (let i = 0; i < 3; i++) setState('rune' + i, 0); M.seq = []; M.runeBusy = false; Snd.tick(pn, 0); });
+      return;
+    }
+    M.seq.push(s.i); Snd.bell(RUNE_NOTE[s.i], 0.12, pn);
+    if (M.seq.length < 3) return;
+    M.runeBusy = true;
+    later(0.45, () => {
+      S.flare = 1; groups[0].lit = 2.4; Snd.bell(146.83, 0.16, 0);
+      for (let k = 0; k < 5; k++) later(0.16 * (k + 1), () => { const g = groups[1 + k]; g.lit = Math.max(g.lit, 2); Snd.bell(PETAL_NOTES[k], 0.12, pan(Math.cos((g.a0 + g.a1) / 2) * 0.6)); });
+      later(1.1, () => Snd.finale());
+    });
+    later(7, () => { for (let i = 0; i < 3; i++) setState('rune' + i, 0); M.seq = []; M.runeBusy = false; });
   }
 }
 function updateSpots(dt) {
@@ -1273,14 +1376,7 @@ function updateSpots(dt) {
   for (const e of M.embers) { e.life += dt; e.ox += e.vx * dt; e.oy += e.vy * dt; }
   if (M.embers.length) M.embers = M.embers.filter(e => e.life < e.max);
   for (const r of M.ripples) r.t += dt; if (M.ripples.length) M.ripples = M.ripples.filter(r => r.t < 1.8);
-  for (const r of M.pulses) r.t += dt; if (M.pulses.length) M.pulses = M.pulses.filter(r => r.t < 1.5);
-  for (const m of M.mites) { m.life += dt; if (m.life < 0) continue; m.a += Math.sin(T * 9 + m.w) * dt * 3; const v = m.v * (1 - 0.5 * m.life / m.max); m.x += Math.cos(m.a) * v * dt; m.y += Math.sin(m.a) * v * dt; }
-  if (M.mites.length) { const n = M.mites.length; M.mites = M.mites.filter(m => m.life < m.max); if (M.mites.length < n && Math.random() < 0.6) { /* gone under the sand */ } }
-  if (M.loreAt >= 0) {
-    const st = SPOTS.find(q => q.kind === 'stele'), [px, py] = spotPos(st);
-    loreEl.style.transform = `translate(${Math.round(clamp(L.cx + px * L.R + 26, 12, L.W - 250))}px,${Math.round(clamp(L.cy + py * L.R - 20, 70, L.H - 120))}px)`;
-    if (T - M.loreAt > 5.5) { M.loreAt = -1; loreEl.classList.remove('on'); }
-  }
+  for (const r of M.glints) r.t += dt; if (M.glints.length) M.glints = M.glints.filter(r => r.t < 0.9);
 }
 function blob(x, y, r, rgb, a) {                 // a soft round light, added to what is under it
   if (r <= 0 || a <= 0) return; const g = fx.createRadialGradient(x, y, 0, x, y, r);
@@ -1291,11 +1387,6 @@ function drawSpots() {
   if (!plate.on || !S.started) return;
   const { R } = L, X = L.cx, Y = L.cy, dk = 1 - clamp(S.day, 0, 1), at = (s, z) => { const [px, py] = spotPos(s, z); return [X + px * R, Y + py * R]; };
   fx.save();
-  for (const m of M.mites) if (m.life >= 0) {                                   // hatchlings: too small to make out, just quick amber flecks
-    const [lx, ly] = lift(m.x, m.y), x = X + lx * R, y = Y + ly * R, u = clamp(R * 0.0105, 2.2, 3.6), fade = clamp((m.max - m.life) * 4, 0, 1);
-    fx.save(); fx.translate(x, y); fx.rotate(m.a); fx.globalAlpha = fade * 0.45; fx.fillStyle = 'rgb(40,20,6)'; fx.beginPath(); fx.ellipse(u * 0.25, u * 0.35, u * 1.25, u * 0.55, 0, 0, TAU); fx.fill();
-    fx.globalAlpha = fade; fx.fillStyle = `rgb(${Math.round(120 + 110 * S.day)},${Math.round(70 + 75 * S.day)},${Math.round(20 + 15 * S.day)})`; fx.beginPath(); fx.ellipse(0, 0, u * 1.2, u * 0.5, 0, 0, TAU); fx.fill(); fx.restore();
-  }
   for (const s of SPOTS) if (s.kind === 'key') {                                // the numeral cut into each keystone wakes when its petal is whole
     const k = keyPetal(s), g = groups[1 + k], [h, sa, l] = HUES[PAL.petals[k]], [x, y] = at(s), lit = clamp(g.lit, 0, 1) * (S.sel === k ? 0.35 : 1), hot = M.hov === s || S.hover === g ? 1 : 0;
     fx.save(); fx.translate(x, y); fx.rotate(Math.atan2(y - Y, x - X) + (y > Y ? -1 : 1) * Math.PI / 2);
@@ -1305,30 +1396,30 @@ function drawSpots() {
     fx.restore();
   }
   fx.globalCompositeOperation = 'lighter';
-  for (const s of SPOTS) if (s.kind === 'brazier' && M.fl[s.i] > 0.01) {       // fire: a pool of light on the sand, and the flame seen from above
+  for (const s of SPOTS) if (s.kind === 'brazier' && M.fl[s.i] > 0.01) {       // fire: a pool of light on the sand, and the flame seen from above, leaning after the pointer
     const f = M.fl[s.i], fl = 0.84 + 0.16 * Math.sin(T * 13.1 + s.i * 2) * Math.sin(T * 7.3 + s.i), [gx, gy] = at(s, 0.03), [x, y] = at(s);
+    let lx = X + S.mx * R - x, ly = Y + S.my * R - y; const ll = Math.hypot(lx, ly) || 1, pull = S.mouseIn && !reduced ? R * 0.05 * clamp(1.25 - ll / (R * 1.3), 0, 1) : 0; lx = lx / ll * pull; ly = ly / ll * pull;
     blob(gx, gy, R * (0.5 + 0.55 * dk) * fl, '255,150,60', f * (0.1 + 0.42 * dk));
-    blob(x, y, R * 0.17 * fl, '255,120,40', f * 0.75);
-    for (let j = 0; j < 3; j++) { const a = T * (2.3 + j * 0.9) + j * 2.1 + s.i * 1.3, d = R * 0.016; blob(x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.07 - j * 0.012) * fl, j ? '255,214,120' : '255,246,214', f * (0.95 - j * 0.15)); }
+    blob(x + lx * 0.3, y + ly * 0.3, R * 0.17 * fl, '255,120,40', f * 0.75);
+    for (let j = 0; j < 3; j++) { const a = T * (2.3 + j * 0.9) + j * 2.1 + s.i * 1.3, d = R * 0.016, q = 0.45 + j * 0.4; blob(x + Math.cos(a) * d + lx * q, y + Math.sin(a) * d + ly * q, R * (0.07 - j * 0.012) * fl, j ? '255,214,120' : '255,246,214', f * (0.95 - j * 0.15)); }
   }
   for (const e of M.embers) { const k = e.life / e.max, [x, y] = at(e.s, e.s.z + k * 0.5); fx.globalAlpha = (1 - k) * 0.9; fx.fillStyle = k < 0.4 ? 'rgb(255,220,150)' : 'rgb(255,130,50)'; fx.fillRect(x + e.ox * R - 0.8, y + e.oy * R - 0.8, 1.6, 1.6); }
   fx.globalAlpha = 1;
-  if (M.dg > 0.01) {                                                            // the vault under the window, lit from inside, its light coming up the stair
-    const d = SPOTS.find(q => q.kind === 'door'), pulse = 0.85 + 0.15 * Math.sin(T * 2.1);
-    for (let j = 0; j < 4; j++) { const [h, sa, l] = HUES[PAL.petals[(j + Math.floor(T * 0.5)) % 5]], u = j / 3, v = STAIR.L * (0.94 - u * 0.72), [x, y] = at({ x: STAIR.x + STAIR.dx * v, y: STAIR.y + STAIR.dy * v }, -0.38 + u * 0.36); blobH(x, y, R * (0.2 - u * 0.07), h, sa, l, M.dg * pulse * (0.75 - u * 0.5)); }
-    const [x, y] = at({ x: STAIR.x + STAIR.dx * STAIR.L * 0.97, y: STAIR.y + STAIR.dy * STAIR.L * 0.97 }, -0.25); blob(x, y, R * 0.11, '255,244,214', M.dg * pulse * 0.8);
+  if (M.dg > 0.01) {                                                            // the open door: the light in it is the lake's, and it moves
+    const pulse = 0.8 + 0.2 * Math.sin(T * 2.1) * Math.sin(T * 5.3), [x, y] = at({ x: STAIR.x + STAIR.dx * STAIR.L * 0.9, y: STAIR.y + STAIR.dy * STAIR.L * 0.9 }, -0.28);
+    blob(x, y, R * 0.2, '255,140,50', M.dg * pulse * 0.35);
   }
   for (const r of M.ripples) {                                                  // rings on the water, far down
-    const w = SPOTS.find(q => q.kind === 'well'), [x, y] = at(w, 0.03);
+    const w = SPOTS.find(q => q.kind === 'well'), [x, y] = at({ x: -1.85, y: 0.92 }, 0.03);
     for (let j = 0; j < 3; j++) { const u = r.t / 1.8 - j * 0.16; if (u <= 0 || u >= 1) continue; fx.globalAlpha = (1 - u) * 0.75; fx.strokeStyle = 'rgb(190,230,255)'; fx.lineWidth = 1.3; fx.beginPath(); fx.arc(x, y, R * 0.125 * u, 0, TAU); fx.stroke(); }
     if (r.t < 0.3) blob(x, y, R * 0.07, '210,240,255', (1 - r.t / 0.3) * 0.8);
   }
-  if (S.done && !reduced) SPOTS.forEach((s, i) => {                             // now and then, a glint on whatever has not been touched yet
-    if (s.kind === 'key' || M.seen.has(s)) return;
-    const ph = (T * 0.11 + i * 0.283) % 1; if (ph > 0.09) return;
-    const u = Math.sin(Math.PI * ph / 0.09), [x, y] = at(s), q = R * 0.07 * u;
-    fx.globalAlpha = u * 0.85; fx.strokeStyle = 'rgb(255,246,220)'; fx.lineWidth = 1.2; fx.beginPath(); fx.moveTo(x - q, y); fx.lineTo(x + q, y); fx.moveTo(x, y - q); fx.lineTo(x, y + q); fx.stroke(); blob(x, y, q * 0.9, '255,240,200', u * 0.5);
-  });
+  fx.globalAlpha = 1;
+  if (T - M.gongAt < 2.2) {                                                     // the struck gong shivers in the light
+    const t = T - M.gongAt, g = SPOTS.find(q => q.kind === 'gong'), [x, y] = at(g), a = Math.exp(-t * 2.2);
+    blob(x + Math.sin(t * 61) * R * 0.006 * a, y, R * 0.2, '255,214,140', a * (0.3 + 0.2 * Math.sin(t * 47)));
+  }
+  for (const g of M.glints) { const u = g.t / 0.9, [x, y] = at(g.s, g.z); blob(x, y, R * (0.1 + 0.16 * u), g.rgb, (1 - u) * (1 - u) * 0.8); }
   fx.restore();
 }
 function blobH(x, y, r, h, s, l, a) {
@@ -1567,6 +1658,7 @@ function drawFx() {
       const fade = Math.min(1, (b.max - b.life) / 0.5), face = Math.cos(b.tilt), sc = 1 + 0.9 * b.z, ky = 0.2 + 0.8 * Math.abs(face), px = X + b.x * R, py = Y + b.y * R, held = b.delay > 0;
       if (!held) { fx.save(); fx.translate(px - b.z * R * 0.26 - 1, py + b.z * R * 0.34 + 1.6); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b); fx.globalAlpha = fade * 0.42 / (1 + 5 * b.z); fx.fillStyle = '#140b05'; fx.fill(); fx.restore(); }
       fx.save(); fx.translate(px, py - b.z * R * 0.1); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b);
+      if (b.solid) { fx.globalAlpha = fade; fx.fillStyle = b.col; fx.fill(); fx.globalAlpha = fade * 0.3; fx.fillStyle = sheen; fx.fill(); fx.globalAlpha = fade * 0.6 * (1 - clamp(S.day, 0, 1)); fx.fillStyle = '#0c0703'; fx.fill(); fx.restore(); continue; }
       fx.globalAlpha = fade * (held ? 0.9 : 0.6); fx.fillStyle = b.col; fx.fill();
       fx.globalAlpha = fade * 0.8; fx.fillStyle = sheen; fx.fill();
       if (b.z > 0) { fx.globalAlpha = fade * Math.pow(Math.max(0, face), 10) * 0.75; fx.fillStyle = '#fff'; fx.fill(); }
@@ -1636,6 +1728,7 @@ fxc.addEventListener('click', e => {
   if (!g) {                                            // a tap on the sand: tumbleweeds jump, the swarm bolts
     let hit = false; const [gx0, gy0] = unlift(ux, uy);
     for (const w of weeds) if (Math.hypot(w.x - gx0, w.y - gy0) < w.r * 1.5) { w.vz = 2.4; w.z = Math.max(w.z, 0.01); w.vx += 0.5; w.vy += (w.y - gy0) * 4; hit = true; }
+    if (!hit && plate.on && (Math.hypot(gx0, gy0) < 1.2 || tallAt(gx0, gy0))) { chips(ux, uy, 3, STONE, 0.011, 0.55, true); Snd.tick(pan(ux), 1 + Math.random() * 2); return; }
     puff(gx0, gy0, hit ? 8 : 5, 0.3); Snd.tick(pan(ux), 2 + Math.random() * 4);
     return;
   }
@@ -1675,7 +1768,7 @@ requestAnimationFrame(frame);
 window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
-    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour }),
+    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rock: M.rock }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
 };
 })();
