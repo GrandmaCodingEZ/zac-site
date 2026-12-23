@@ -1573,19 +1573,21 @@ function scatter(ux, uy, ts) {                  // the pointer sweeps loose glas
   for (const b of bodies) {
     if (b.delay > 0 || b.spr) continue; const dx = b.x - ux, dy = b.y - uy, d2 = dx * dx + dy * dy; if (d2 > 0.0121) continue;
     const d = Math.sqrt(d2) || 1e-4, f = (1 - d / 0.11) * (0.35 + 0.65 * pw) * (0.7 + Math.random() * 0.6);
-    b.vx += (dx / d * 1.5 + vx * 1.1) * f; b.vy += (dy / d * 1.5 + vy * 1.1) * f; b.vz = Math.max(b.vz, 0) + f * (1.1 + Math.random() * 0.9); if (b.z <= 0) b.z = 1e-4;
-    b.vr += (Math.random() - 0.5) * 22 * f; b.vt += (Math.random() - 0.5) * 26 * f; b.max = Math.max(b.max, b.life + 9); hit++;
+    b.vx += (dx / d * 1.5 + vx * 1.1) * f; b.vy += (dy / d * 1.5 + vy * 1.1) * f; if (!b.fl) { b.vz = Math.max(b.vz, 0) + f * (1.1 + Math.random() * 0.9); if (b.z <= 0) b.z = 1e-4; }
+    b.vr += (Math.random() - 0.5) * 22 * f; b.vt += (Math.random() - 0.5) * 26 * f; if (!b.fl) b.max = Math.max(b.max, b.life + 9); hit++;
   }
   if (hit && T - lastClink > 0.085) { lastClink = T; Snd.tick(pan(ux * 0.6), 6 + Math.random() * 7); }
 }
 function shatter(list, ox, oy) {
   const touched = new Set(); let n = 0;
   const few = list.length <= 90, amax = few ? 0.0017 : 0.012;
-  const drop = (poly, col, d0) => {             // each bit is thrown out over the kerb to land on the stone and the sand
-    const [cx, cy] = centroidOf(poly); let dx = cx - ox, dy = cy - oy; const d = Math.hypot(dx, dy) || 1e-6, cr = Math.hypot(cx, cy) || 1e-6;
-    const an = Math.atan2(dy / d * 0.4 + cy / cr * 0.8, dx / d * 0.4 + cx / cr * 0.8) + (Math.random() - 0.5) * 0.7, rt = 1.02 + Math.pow(Math.random(), 1.5) * 0.72, tf = 0.38 + Math.random() * 0.34;
-    bodies.push({ pts: poly.map(q => [q[0] - cx, q[1] - cy]), x: cx, y: cy, vx: (Math.cos(an) * rt - cx) / tf, vy: (Math.sin(an) * rt - cy) / tf, z: 1e-4, vz: 4.5 * tf,
-      rot: 0, vr: (Math.random() - 0.5) * 11, tilt: 0, vt: (Math.random() - 0.5) * 18, col, delay: d0 * 0.16, life: 0, max: few ? 20 + Math.random() * 10 : 6 + Math.random() * 4 });
+  const keep = few ? 0.4 : 0.5; let made = 0; const most = few ? 90 : 170;
+  const drop = (poly, col, d0) => {             // the glass does not fall: it bursts into light flecks that drift up and off on the air, turning, and are gone in a couple of seconds
+    if (Math.random() > keep || made >= most) return; made++;
+    const [cx, cy] = centroidOf(poly); let dx = cx - ox, dy = cy - oy; const d = Math.hypot(dx, dy) || 1e-6;
+    const an = Math.atan2(dy / d, dx / d) + (Math.random() - 0.5) * 1.5, sp = 0.18 + Math.pow(Math.random(), 1.6) * 0.75;
+    bodies.push({ fl: true, pts: poly.map(q => [q[0] - cx, q[1] - cy]), x: cx, y: cy, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - 0.08, z: 0.02, vz: 0.25 + Math.random() * 0.5,
+      rot: Math.random() * TAU, vr: (Math.random() - 0.5) * 3.2, tilt: Math.random() * TAU, vt: (Math.random() - 0.5) * 7, ph: Math.random() * TAU, col, delay: d0 * 0.16, life: 0, max: 1.3 + Math.random() * 1.5 });
   };
   for (const p of list) {
     const d0 = Math.hypot(p.cx - ox, p.cy - oy);
@@ -1683,6 +1685,11 @@ function update(dt) {
       if (u >= 1) { b.max = b.life; g.fn(); }
       continue;
     }
+    if (b.fl) {                                   // a fleck of glass afloat: it slows, lifts a little, wanders with the air and turns
+      const k = Math.max(0, 1 - 2.3 * dt); b.vx = b.vx * k + (0.07 + 0.1 * Math.sin(T * 1.7 + b.ph)) * dt; b.vy = b.vy * k + (0.1 * Math.cos(T * 1.3 + b.ph * 1.7) - 0.03) * dt;
+      b.vz += (0.07 - b.vz) * Math.min(1, 2 * dt); b.z += b.vz * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.tilt += b.vt * dt;
+      continue;
+    }
     if (b.z > 0 || b.vz > 0) {                    // in the air: thrown, turning over
       b.vz -= 9 * dt; b.z += b.vz * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.tilt += b.vt * dt;
       if (b.z <= 0) { b.z = 0; landed++; if (b.vz < -1.3) { b.vz *= -0.3; b.z = 1e-4; b.vx *= 0.45; b.vy *= 0.45; b.vr *= 0.5; b.vt *= 0.5; } else { b.vz = 0; b.vx *= 0.5; b.vy *= 0.5; } }
@@ -1773,8 +1780,8 @@ function drawFx() {
         fx.shadowColor = `rgba(20,11,5,${0.55 / (1 + 3 * b.z)})`; fx.shadowBlur = (3 + 26 * b.z) * dpr; fx.shadowOffsetX = (2 + b.z * R * 0.3) * dpr; fx.shadowOffsetY = (2.2 + b.z * R * 0.33) * dpr;
         fx.drawImage(c, -p[2] / 2 * k, -p[3] / 2 * k, p[2] * k, p[3] * k); fx.restore(); continue;
       }
-      const fade = Math.min(1, (b.max - b.life) / 0.5), face = Math.cos(b.tilt), sc = 1 + 0.9 * b.z, ky = 0.2 + 0.8 * Math.abs(face), px = X + b.x * R, py = Y + b.y * R, held = b.delay > 0;
-      if (!held) { fx.save(); fx.translate(px + b.z * R * 0.26 + 1, py + b.z * R * 0.34 + 1.6); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b); fx.globalAlpha = fade * 0.42 / (1 + 5 * b.z); fx.fillStyle = '#140b05'; fx.fill(); fx.restore(); }
+      const fade = Math.min(1, (b.max - b.life) / (b.fl ? 0.8 : 0.5)), face = Math.cos(b.tilt), sc = (1 + 0.9 * b.z) * (b.fl ? 0.3 + 0.7 * fade : 1), ky = 0.2 + 0.8 * Math.abs(face), px = X + b.x * R, py = Y + b.y * R, held = b.delay > 0;
+      if (!held) { fx.save(); fx.translate(px + b.z * R * 0.26 + 1, py + b.z * R * 0.34 + 1.6); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b); fx.globalAlpha = fade * (b.fl ? 0.2 : 0.42) / (1 + 5 * b.z); fx.fillStyle = '#140b05'; fx.fill(); fx.restore(); }
       fx.save(); fx.translate(px, py - b.z * R * 0.1); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b);
       if (b.solid) { fx.globalAlpha = fade; fx.fillStyle = b.col; fx.fill(); fx.globalAlpha = fade * 0.3; fx.fillStyle = sheen; fx.fill(); fx.globalAlpha = fade * 0.6 * (1 - clamp(S.day, 0, 1)); fx.fillStyle = '#0c0703'; fx.fill(); fx.restore(); continue; }
       fx.globalAlpha = fade * (held ? 0.9 : 0.6); fx.fillStyle = b.col; fx.fill();
