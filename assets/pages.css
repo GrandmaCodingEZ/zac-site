@@ -1,78 +1,121 @@
-/* Shared styles for the home, about and writing pages. Same look as the original one-page site. */
-:root{--bg:#f6f4ee;--ink:#17231c;--muted:#5b6a60;--accent:#1f6b3a;--line:#dcd8cc;--card:#fff}
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-.wrap{max-width:760px;margin:0 auto;padding:0 20px}
-a{color:var(--accent)}
-
-header{padding:28px 0 8px}
-.site-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px}
-header .name{font-weight:700;font-size:18px;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
-header .name span{color:var(--muted);font-weight:500}
-header nav{display:flex;gap:18px;font-size:15px;font-weight:500}
-header nav a{color:var(--muted);text-decoration:none}
-header nav a:hover,header nav a[aria-current="page"]{color:var(--accent)}
-
-.hero{padding:48px 0 32px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
-.tagline{font-size:clamp(19px,2.6vw,23px);line-height:1.35;font-weight:600;margin:0 0 14px;max-width:600px;letter-spacing:-.01em}
-.lead{font-size:19px;color:var(--muted);margin:0 0 24px;max-width:600px}
-.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600}
-.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent);margin-left:8px}
-
-section{padding:32px 0;border-top:1px solid var(--line)}
-h2{font-size:22px;margin:0 0 14px;letter-spacing:-.01em}
-h3{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
-p{margin:0 0 14px}
-ul,ol{padding-left:20px;margin:0 0 14px}
-li{margin-bottom:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-.card strong{display:block;margin-bottom:4px}
-.contact{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
-.small{color:var(--muted);font-size:14px}
-
-/* Bio with portrait */
-.bio{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:start}
-.bio figure{margin:0}
-.portrait{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--card)}
-.bio figcaption{margin-top:8px;color:var(--muted);font-size:13px;line-height:1.4}
-.bio > div > :last-child{margin-bottom:0}
-@media (max-width:600px){
-  .bio{grid-template-columns:1fr}
-  .bio figure{max-width:180px}
+/* Inner pages (about, writing, privacy, terms): the same desert as the homepage.
+   The ground is a Blender render of a sandstone bench lying in the sand, seen from above like the homepage's ruin:
+   rock-head (the outcrop across the top), rock-tile (the bench, repeated down the page), rock-foot (dunes burying its end).
+   The plate is drawn 1920px wide and centred, so its bench (always at least 830px of it) sits under the column of text. */
+:root{
+  --ink:#26160a; --mute:#553b20; --rule:rgba(74,46,20,.32); --light:rgba(255,246,225,.5);
+  --link:#1b3d8f; --hot:#8f1d1d;                          /* the window's cobalt and ruby */
+  --serif:"Cormorant Garamond",Georgia,"Iowan Old Style",serif;
+  --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --stone:linear-gradient(155deg,#e6d3b1 0%,#c9b08a 38%,#a98c66 70%,#8a6f4f 100%);   /* the homepage's sandstone tablets */
+  --slab:linear-gradient(180deg,#3a2a1e,#241812);                                    /* and the shaded face cut into them */
+  --u:max(1px,calc(100vw / 1920));                         /* one pixel of the plate; it only grows on screens wider than the plate */
 }
+*{box-sizing:border-box}
+html{background:#c99b66}
+body{margin:0;min-height:max(100vh,calc(1010 * var(--u)));font-family:var(--sans);font-size:17px;line-height:1.68;color:var(--ink);
+  background-color:#d2b792;
+  background-image:url(rock-head.webp),url(rock-foot.webp),url(rock-tile.webp);
+  background-repeat:no-repeat,no-repeat,repeat-y;
+  background-position:center top,center bottom,center calc(520 * var(--u));
+  background-size:calc(1920 * var(--u)) auto;position:relative}
+.wrap{max-width:784px;margin:0 auto;padding:0 22px}
+a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(27,61,143,.45)}
+a:hover{color:var(--hot);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid #1b3d8f;outline-offset:3px;border-radius:4px}
 
-/* Writing lists */
+/* the name is lettering laid on the scene, and the links are sandstone tablets, as on the homepage */
+.site-head{position:absolute;inset:0 0 auto 0;max-width:none;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 26px}
+header .name{font-family:var(--serif);font-size:27px;font-weight:600;line-height:1;letter-spacing:.01em;white-space:nowrap;color:#fff3da;text-decoration:none;
+  text-shadow:0 1px 0 rgba(60,30,8,.95),0 2px 14px rgba(30,12,0,.85),0 0 30px rgba(30,12,0,.5)}
+header .name:hover{color:#fff}
+header .name span{display:none}                        /* the name alone, as on the homepage */
+header nav{display:flex;gap:10px}
+header nav a{white-space:nowrap;font-family:var(--serif);font-size:16px;font-weight:600;line-height:1;letter-spacing:.02em;color:#33200f;text-decoration:none;text-shadow:0 1px 0 rgba(255,246,225,.6);
+  padding:8px 16px 10px;border-radius:7px;background:var(--stone);
+  box-shadow:inset 0 1px 0 rgba(255,248,230,.75),inset 0 -2px 0 rgba(70,44,20,.4),inset 0 0 0 1px rgba(90,60,30,.35),0 5px 12px rgba(20,8,0,.5);transition:filter .2s,transform .15s}
+header nav a:hover{color:#33200f;filter:brightness(1.08);transform:translateY(-1px)}
+header nav a:active{transform:translateY(1px);filter:brightness(.95)}
+header nav a[aria-current="page"]{filter:brightness(.9) saturate(.9);box-shadow:inset 0 2px 3px rgba(60,36,14,.55),inset 0 0 0 1px rgba(90,60,30,.4),0 2px 5px rgba(20,8,0,.45)}
+
+/* the column of text starts on the bench, below the outcrop and its shadow */
+main.wrap,body>div.wrap{padding-top:calc(306 * var(--u))}
+h1,h2,h3{font-family:var(--serif);font-weight:600;color:#26150a;text-shadow:0 1px 0 var(--light)}
+h1{font-size:clamp(36px,5.2vw,56px);line-height:1.04;margin:0 0 16px;letter-spacing:-.005em}
+h2{font-size:30px;line-height:1.15;margin:0 0 12px}
+h3{font-size:22px;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 16px}
+ul,ol{padding-left:22px;margin:0 0 16px}
+li{margin-bottom:7px}
+li::marker{color:#7b5a36}
+strong{font-weight:600;color:#201206}
+.small{color:var(--mute);font-size:14px}
+
+.page{padding:0 0 12px}
+.page h1{margin-bottom:14px}
+.byline,.meta{color:var(--mute);font-size:15px;margin:0 0 30px}
+.byline a,.meta a{color:inherit;text-decoration-color:rgba(94,68,40,.5)}
+.byline a:hover{color:var(--hot)}
+.lead{font-size:20px;line-height:1.6;color:#33200f;margin:0 0 26px}
+.page h2,body>div.wrap h2{margin-top:40px}
+.faq h3{margin-top:22px}
+.related ul{margin-bottom:0}
+.back,body>div.wrap>a:first-child{display:inline-block;margin:0 0 22px;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);text-decoration:none}
+.back:hover,body>div.wrap>a:first-child:hover{color:var(--hot)}
+body>div.wrap h1{margin-bottom:8px}
+
+/* about: the portrait set in a sandstone frame */
+.bio{display:grid;grid-template-columns:212px 1fr;gap:26px;align-items:start;margin:8px 0 6px}
+.bio figure{margin:0}
+.portrait{display:block;width:100%;height:auto;padding:6px;border-radius:9px;background:var(--stone);
+  box-shadow:inset 0 0 0 1px rgba(70,44,20,.55),inset 0 1.5px 0 rgba(255,246,225,.7),inset 0 -2px 2px rgba(80,50,22,.45),4px 9px 14px rgba(40,16,0,.4)}
+.bio figcaption{margin-top:10px;color:var(--mute);font-size:13px;line-height:1.4}
+.bio > div > :last-child{margin-bottom:0}
+
+/* writing: the list of posts, scored into the stone */
 .posts{list-style:none;padding:0;margin:0}
-.posts li{margin:0;padding:16px 0;border-top:1px solid var(--line)}
-.posts li:first-child{border-top:0;padding-top:0}
-.posts li:last-child{padding-bottom:0}
-.posts a{font-weight:600;font-size:18px;text-decoration:none;letter-spacing:-.01em}
-.posts a:hover{text-decoration:underline}
-.posts p{margin:4px 0 0;color:var(--muted)}
-.posts .date{font-size:14px}
+.posts li{margin:0;padding:22px 0;border-top:1px solid var(--rule);box-shadow:inset 0 1px 0 var(--light)}
+.posts li:first-child{border-top:0;box-shadow:none;padding-top:0}
+.posts a{font-family:var(--serif);font-weight:600;font-size:27px;line-height:1.15;color:#26150a;text-decoration:none;text-shadow:0 1px 0 var(--light)}
+.posts a:hover{color:var(--link)}
+.posts p{margin:6px 0 0;color:#3a2613}
+.posts .date{font-size:14px;color:var(--mute)}
 .more{margin:16px 0 0;font-weight:600}
 
-/* Article and about pages */
-.page{padding:40px 0 16px}
-.page h1{margin-bottom:12px}
-.byline{color:var(--muted);font-size:15px;margin:0 0 28px}
-.byline a{color:var(--muted)}
-.page h2{margin-top:32px}
-.page .lead{max-width:none}
-.page section{padding:0;border-top:0}
-.faq h3{margin-top:18px}
-.related ul{margin-bottom:0}
-.back{display:inline-block;margin:0 0 20px;font-size:15px;text-decoration:none}
-.note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:28px 0 0}
-.note p:last-child{margin-bottom:0}
+/* the note under each post: a tablet with a shaded face, like a card on the homepage */
+.note{margin:40px 0 0;padding:8px;border-radius:13px;background:var(--stone);
+  box-shadow:inset 0 0 0 1px rgba(70,44,20,.55),inset 0 2px 0 rgba(255,246,225,.75),inset 0 -3px 3px rgba(80,50,22,.45),6px 14px 22px rgba(40,16,0,.4)}
+.note p{margin:0;padding:18px 22px 19px;border-radius:7px;background:var(--slab);border-top:3px solid #c9a24a;color:#e6d8ba;font-size:15.5px;line-height:1.65;
+  box-shadow:inset 0 0 0 1px rgba(40,22,8,.8),inset 0 3px 18px rgba(0,0,0,.5)}
+.note strong{color:#fbefd6}
+.note a{color:#ffdf8f;text-decoration-color:rgba(255,220,140,.45)}
+.note a:hover{color:#fff3da;text-decoration-color:currentColor}
 
-footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:14px;margin-top:24px}
-footer a{color:var(--muted)}
+/* the foot of the page: a scored line, then the last of the bench going under the dunes */
+footer{margin-top:46px;padding-bottom:calc(456 * var(--u));color:var(--mute);font-size:14px;line-height:1.6}
+footer>.wrap::before,.wrap>footer::before{content:"";display:block;height:1px;margin-bottom:22px;background:var(--rule);box-shadow:0 1px 0 var(--light)}
+footer a{color:inherit;text-decoration-color:rgba(94,68,40,.5)}
+footer a:hover{color:var(--hot)}
 footer .legal{margin-top:8px}
 
-@media (prefers-color-scheme:dark){
-  :root{--bg:#101712;--ink:#edf0ea;--muted:#a3b0a7;--accent:#5fbf84;--line:#243128;--card:#172019}
-  .btn{color:#0f1a13}
+@media (max-width:640px){
+  .bio{grid-template-columns:1fr}
+  .bio figure{max-width:190px}
+  h2{font-size:27px}
+  .posts a{font-size:24px}
 }
+/* phones: the same plate cut to the bench alone, drawn at about half size */
+@media (max-width:440px){
+  body{font-size:16px;min-height:max(100vh,640px);
+    background-image:url(rock-head-s.webp),url(rock-foot-s.webp),url(rock-tile-s.webp);
+    background-position:center top,center bottom,center 341px;background-size:440px auto}
+  .wrap{padding:0 20px}
+  main.wrap,body>div.wrap{padding-top:222px}
+  .site-head{padding:13px 12px}
+  header .name{font-size:21px}
+  header nav{gap:5px}
+  header nav a{font-size:13.5px;padding:6px 9px 8px}
+  .lead{font-size:18px}
+  footer{padding-bottom:252px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
