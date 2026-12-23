@@ -35,7 +35,7 @@ const SECTIONS = [
     <p><a href="${SITE}/writing/">All writing</a></p>` },
   { label: 'Contact', html: `<h2>Contact</h2>
     <p>The quickest way to reach me is a message on LinkedIn.</p>
-    <p>Tampa, FL<br><a href="https://www.linkedin.com/in/zachary-spencer-usf/">linkedin.com/in/zachary-spencer-usf</a>${LIVE ? `<br><a href="#contact">Email and full contact details</a>` : ''}</p>${LIVE ? `
+    <p>Tampa, FL<br><a href="https://www.linkedin.com/in/zachary-spencer-usf/">linkedin.com/in/zachary-spencer-usf</a>${LIVE ? `<br><a href="mailto:zacharyspenceremail@gmail.com">zacharyspenceremail@gmail.com</a>` : ''}</p>${LIVE ? `
     <p class="fine"><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></p>` : ''}` },
 ];
 
@@ -885,8 +885,11 @@ function bakeHeights() {
 }
 // The ground itself is a picture rendered in 3D (blender/ruin.py), with a second picture giving the height of everything in it.
 // Until both have loaded, or if they never do, the page falls back to the desert drawn by the shader.
+// The canvas stays hidden until the plate is in (a still of the ground stands behind it, see #stage in window.css), so the page never shows an empty screen.
+const showStage = () => stage.classList.add('on');
+setTimeout(showStage, 9000);                    // whatever happens to the pictures, the canvas is shown in the end
 function loadPlate() {
-  if (!gl || /[?&]noplate/.test(location.search)) return;
+  if (!gl || /[?&]noplate/.test(location.search)) { showStage(); return; }
   const im = new Image(), hi = new Image(); let n = 0;
   const done = () => {
     if (++n < 2) return;
@@ -901,8 +904,9 @@ function loadPlate() {
       gl.activeTexture(gl.TEXTURE0);
       plate.w = im.naturalWidth; plate.im = im; plate.hi = hi; plate.hx = x; plate.on = true; loadStates();
     } catch (e) { console.warn('ground plate not used:', e.message); gl.activeTexture(gl.TEXTURE0); }
+    requestAnimationFrame(() => requestAnimationFrame(showStage));      // once a frame with the plate in it has been drawn
   };
-  im.onload = hi.onload = done; im.src = BASE + 'plate.jpg' + VQ; hi.src = BASE + 'height.png' + VQ;
+  im.onload = hi.onload = done; im.onerror = hi.onerror = showStage; im.src = BASE + 'plate.jpg' + VQ; hi.src = BASE + 'height.png' + VQ;
 }
 loadPlate();
 // Pieces of the ground that change (a jar broken, a lid slid aside) were each rendered in every state they can be in. Setting a state
@@ -1539,7 +1543,7 @@ function completeAll() {
   queue = []; setting = []; openPanes = []; recount(); rebuildPanes(); hud();
 }
 function startBuild() {
-  S.started = true; S.done = false; $('#gate').classList.add('gone'); hintEl.classList.remove('on'); M.t0 = T;
+  S.started = true; S.done = false; $('#gate').classList.add('gone'); hintEl.classList.remove('on'); M.t0 = T; showStage();
   if (reduced) { completeAll(); finish(true); S.day = 1; return; }
   const rng = mulberry32(seed * 7), byR = g => g.panes.map(p => [Math.hypot(p.cx, p.cy) + rng() * 0.06, p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   for (const g of [...groups.slice(6, 11), ...groups.slice(1, 6), groups[0]]) { g.state = 'building'; queue.push(...byR(g)); }   // rim first, then the petals, the boss last: a rat always has glass under it on the way in
@@ -1888,6 +1892,14 @@ function reset(autostart) {
   syncNav(); hud();
 }
 reset(false);
+// A link to a section (the other pages' Contact goes to /#contact) skips the entry screen: the window stands built and that card is open.
+function openFromHash() {
+  const h = location.hash.slice(1).toLowerCase(), k = h ? SECTIONS.findIndex(s => s.label.toLowerCase().replace(/[^a-z]/g, '') === h) : -1;
+  if (k < 0) return;
+  if (!S.started) { S.started = true; $('#gate').classList.add('gone'); M.t0 = T; showStage(); completeAll(); finish(true); S.day = 1; syncNav(); }
+  if (S.done && S.sel !== k) playCard(k);
+}
+addEventListener('hashchange', openFromHash); openFromHash();
 if (document.fonts && document.fonts.load) document.fonts.load('600 20px "Cormorant Garamond"').then(rebuildLead).catch(() => {});
 requestAnimationFrame(frame);
 // test hook: advance the simulation by fixed steps, independent of frame rate

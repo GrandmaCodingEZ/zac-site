@@ -28,8 +28,10 @@
 <link rel="me" href="https://www.linkedin.com/in/zachary-spencer-usf/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/window/window.css?v=20261222j">
-<link rel="stylesheet" href="/window/plain.css?v=20261222j">
+<link rel="preload" as="image" href="/window/back.webp?v=20261222k" media="(orientation: landscape)" fetchpriority="high">
+<link rel="preload" as="image" href="/window/back-p.webp?v=20261222k" media="(orientation: portrait)" fetchpriority="high">
+<link rel="stylesheet" href="/window/window.css?v=20261222k">
+<link rel="stylesheet" href="/window/plain.css?v=20261222k">
 <noscript><style>#plain{display:block!important}</style></noscript>
 <script type="application/ld+json">
 {
@@ -99,7 +101,6 @@
     <p class="tag">Founder of Zenith Co. Paid ads for Florida tree service companies.</p>
     <button id="begin" type="button" class="btn">Let the light in</button>
     <button id="beginQuiet" type="button" class="quiet">Enter without sound</button>
-    <a class="quiet" style="margin-top:10px" href="#plain">Plain version of this site</a>
   </div>
 </section>
 
@@ -107,7 +108,7 @@
   <div class="pin">
     <button id="close" type="button">Close</button>
     <div id="panelBody"></div>
-    <p class="foot">Close the card and its glass comes back. · <a href="#plain">Plain version</a></p>
+    <p class="foot">Close the card and its glass comes back.</p>
   </div>
 </aside>
 
@@ -214,19 +215,7 @@
 </footer>
 </div>
 
-<script>
-/* The plain version opens for #plain or any heading inside it, and closes when the address has neither. */
-(function () {
-  var p = document.getElementById('plain');
-  function sync() {
-    var h = location.hash.slice(1), t = h && document.getElementById(h), on = !!t && p.contains(t);
-    p.classList.toggle('open', on);
-    if (on) { if (t === p) p.scrollTop = 0; else t.scrollIntoView(); }
-  }
-  addEventListener('hashchange', sync); sync();
-})();
-</script>
-<script src="/window/window.js?v=20261222j"></script>
+<script src="/window/window.js?v=20261222k"></script>
 <script src="https://widgets.leadconnectorhq.com/loader.js" data-resources-url="https://widgets.leadconnectorhq.com/chat-widget/loader.js" data-widget-id="6adf9d556118072e0e9b12c1" data-source="WEB_USER"></script>
 </body>
 </html>
