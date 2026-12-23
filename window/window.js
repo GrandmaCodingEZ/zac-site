@@ -307,7 +307,7 @@ const ANGEL = { panes: [
   [0.011, 190, 0, [0,-0.13,0,0.06]],
 ] };
 // Made by blender/pack.py: for each piece that changes, where each of its states goes in the ground plate [x, y, w, h] and where it was packed [ax, ay].
-const STATES = {"w":2600,"h":2006,"aw":2048,"ah":970,"items":{"door":{"1":[1748,714,440,378,582,0]},"jar0":{"1":[688,1228,206,218,0,752],"2":[688,1228,234,222,1656,400]},"jar1":{"1":[670,1332,214,172,444,752],"2":[656,1310,234,216,208,752]},"lid":{"1":[1810,1204,368,334,374,400],"2":[1808,1192,382,378,1024,0],"3":[1808,1192,360,324,1026,400]},"rock":{"1":[646,510,280,332,744,400],"2":[682,544,266,298,1388,400],"3":[582,504,366,354,1408,0],"4":[576,504,372,350,0,400]},"rune0":{"1":[1810,1200,92,128,778,752]},"rune1":{"1":[1786,1292,114,84,950,752]},"rune2":{"1":[1804,1318,116,140,660,752]},"well":{"1":[492,1214,290,398,0,0],"2":[496,1410,72,70,1066,752],"3":[490,1218,288,388,292,0],"4":[494,1388,76,94,872,752]}}};
+const STATES = {"w":2600,"h":2006,"aw":4096,"ah":2340,"items":{"door":{"1":[1748,714,438,378,2410,0]},"lid":{"1":[1808,1200,370,338,1932,416],"2":[1808,1182,382,388,1610,0],"3":[1808,1172,360,344,394,416]},"rock":{"1":[682,592,240,250,3682,1404],"2":[748,592,172,162,2570,1910],"3":[682,560,120,124,2830,2094],"4":[678,560,142,124,2952,2094],"5":[672,598,98,126,2368,2094],"6":[672,598,98,126,2468,2094],"7":[646,598,128,126,2568,2094],"8":[644,598,130,126,2698,2094],"9":[672,660,204,182,3690,1700],"10":[672,660,204,182,0,1910],"11":[672,662,204,180,206,1910],"12":[672,662,204,180,412,1910],"13":[674,642,202,200,408,1700],"14":[674,642,202,200,612,1700],"15":[674,648,202,208,0,1700],"16":[674,648,202,208,204,1700],"17":[746,658,156,162,2744,1910],"18":[746,654,156,166,2096,1910],"19":[746,658,156,162,2902,1910],"20":[746,658,156,162,3060,1910],"21":[746,658,156,164,2412,1910],"22":[746,654,156,166,2254,1910],"23":[748,660,154,162,3218,1910],"24":[746,658,156,162,3374,1910],"25":[730,658,172,170,976,1910],"26":[730,654,172,174,802,1910],"27":[730,660,172,168,1692,1910],"28":[730,658,172,170,1150,1910],"29":[720,658,182,170,1324,1910],"30":[720,652,182,176,618,1910],"31":[674,660,228,168,1866,1910],"32":[720,658,182,170,1508,1910],"33":[756,636,168,154,1572,2094],"34":[752,604,174,188,2298,1700],"35":[756,636,168,154,1742,2094],"36":[756,604,170,188,2474,1700],"37":[756,636,168,154,1912,2094],"38":[752,604,174,188,2646,1700],"39":[756,636,168,154,2082,2094],"40":[756,604,170,188,2822,1700],"41":[756,636,168,156,892,2094],"42":[752,604,174,188,2994,1700],"43":[756,636,168,156,1062,2094],"44":[756,604,170,188,3170,1700],"45":[756,636,168,156,1232,2094],"46":[752,604,174,188,3342,1700],"47":[756,636,168,156,1402,2094],"48":[756,604,170,188,3518,1700],"49":[746,636,178,162,3532,1910],"50":[746,604,180,194,816,1700],"51":[748,636,176,162,3712,1910],"52":[746,604,180,194,998,1700],"53":[748,636,176,162,3890,1910],"54":[748,604,178,194,1180,1700],"55":[748,636,176,162,0,2094],"56":[748,604,178,194,1360,1700],"57":[744,636,180,162,178,2094],"58":[744,604,182,194,1540,1700],"59":[744,636,180,162,360,2094],"60":[742,604,184,194,1724,1700],"61":[750,636,174,162,542,2094],"62":[750,604,176,194,1910,1700],"63":[752,636,172,162,718,2094],"64":[718,604,208,194,2088,1700]},"rune0":{"1":[1810,1202,58,58,868,2258]},"rune1":{"1":[1786,1258,112,118,3096,2094]},"rune2":{"1":[1808,1328,114,130,2252,2094]},"urn0":{"1":[352,1332,428,352,2850,0],"2":[362,1346,418,340,1512,416],"3":[364,1332,420,322,2318,764],"4":[364,1332,420,322,2740,764],"5":[340,1236,292,280,1858,1404],"6":[340,1236,414,414,0,0],"7":[340,1236,414,388,1994,0],"8":[340,1236,416,414,416,0],"9":[352,1400,392,286,1070,1404],"10":[352,1400,392,286,1464,1404],"11":[352,1336,392,350,3280,0],"12":[352,1338,392,348,3674,0],"13":[352,1352,392,334,2304,416],"14":[352,1352,392,334,2698,416],"15":[352,1340,392,346,0,416],"16":[352,1342,392,344,756,416]},"urn1":{"1":[504,1224,358,322,3162,764],"2":[436,1126,266,280,2152,1404],"3":[436,1222,400,326,1916,764],"4":[436,1220,400,328,1514,764],"5":[512,1272,352,274,2936,1404],"6":[520,1214,344,332,0,764],"7":[474,1272,390,274,3290,1404],"8":[436,1214,428,332,346,764],"9":[512,1212,352,304,3522,764],"10":[516,1212,348,304,0,1098],"11":[472,1212,392,304,350,1098],"12":[472,1212,392,304,744,1098],"13":[514,1212,350,304,1138,1098],"14":[520,1212,344,304,1490,1098],"15":[472,1212,392,304,1836,1098],"16":[468,1212,396,304,2230,1098]},"urn2":{"1":[586,1098,360,342,1150,416],"2":[594,1142,354,294,0,1404],"3":[594,1098,352,296,2628,1098],"4":[596,1098,350,296,2982,1098],"5":[536,1016,256,276,2420,1404],"6":[536,1016,386,390,834,0],"7":[536,1016,256,276,2678,1404],"8":[536,1016,386,390,1222,0],"9":[578,1146,352,296,3334,1098],"10":[586,1146,344,296,3688,1098],"11":[564,1108,366,334,3092,416],"12":[564,1108,366,334,3460,416],"13":[582,1148,348,294,356,1404],"14":[568,1148,362,294,706,1404],"15":[562,1112,368,330,776,764],"16":[564,1112,366,330,1146,764]}},"pieces":{"rock":[[760,600,62,70,350,2258],[716,608,52,64,510,2258],[688,638,72,62,564,2258],[710,672,66,72,282,2258],[756,668,70,62,638,2258],[766,644,78,60,788,2258]],"urn0":[[394,1402,150,88,3587,2094],[404,1340,140,108,3210,2094],[360,1338,119,104,3352,2094],[358,1408,80,80,76,2258]],"urn1":[[510,1244,74,82,0,2258],[510,1306,76,62,710,2258],[546,1280,110,88,3739,2094],[542,1242,110,84,3919,2094]],"urn2":[[636,1150,112,92,3473,2094],[624,1106,122,76,158,2258],[592,1110,66,86,3851,2094],[594,1176,94,68,414,2258]]}};
 
 /* ---------- more geometry: field glass, clipping, fracture ---------- */
 const RING_C = 1.1, RING_W = 0.16, RING_OUT = 1.17, RF = 1.045;   // the stone ring the rose lies in
@@ -427,7 +427,8 @@ uniform int uHover;
 uniform float uLit[15];
 uniform float uPortrait;
 uniform sampler2D uH;
-uniform vec2 uCam, uBake;
+uniform vec2 uCam, uBake, uJoltD;
+uniform vec4 uJolt;
 uniform float uHe, uPack, uPlate, uPlRes;
 uniform sampler2D uPl, uPlH;
 uniform float uLake, uOpenF;
@@ -688,7 +689,9 @@ void main(){
     vec3 sunC = da * mix(vec3(1.45, .62, .26), vec3(1.3, .9, .52), db), ambC = mix(vec3(.05, .07, .15), mix(vec3(.2, .17, .28), vec3(.26, .26, .42), db), da);
     if (uPlate > .5) {
       // the ground as rendered in 3D: a lit picture of the scene and, beside it, how high everything in it stands, so the high ground can shift against the low
-      vec2 pq = P(qs), pc = P(uCam), w = pq;
+      vec2 pq = P(qs), pc = P(uCam);
+      pq -= uJoltD * uJolt.w * smoothstep(uJolt.z, uJolt.z * .3, length(pq - uJolt.xy));        // something there has just been struck
+      vec2 w = pq;
       for (int i = 0; i < 4; i++) { zh = plZ(w); w = pq + pc * zh / (PLD - zh); }
       vec3 pl = pow(textureLod(uPl, plUV(w), max(0., log2(uPlRes / (2. * PLX.x) / uR))).rgb, vec3(2.2));
       float lo = max(dot(pl, vec3(.2126, .7152, .0722)), 1e-4), li = 8. * (lo - 1. + sqrt((1. - lo) * (1. - lo) + lo * .25));   // undo in advance the roll-off applied at the end
@@ -828,7 +831,7 @@ function initGL() {
     hProg = gl.createProgram(); gl.attachShader(hProg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(hProg, sh(gl.FRAGMENT_SHADER, FS.replace('#version 300 es', '#version 300 es\n#define BAKE'))); gl.linkProgram(hProg);
     if (!gl.getProgramParameter(hProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(hProg));
   } catch (e) { console.error('shader failed, using flat fallback:', e.message); gl = null; return; }
-  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
   for (const n of ['uRes', 'uCenter', 'uR', 'uPortrait', 'uBake', 'uPack']) HU[n] = gl.getUniformLocation(hProg, n);
   hPack = !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) || /[?&]pack/.test(location.search);   // no float targets: pack the height into two bytes
   hTex = gl.createTexture(); hFbo = gl.createFramebuffer();
@@ -900,40 +903,107 @@ function loadPlate() {
 loadPlate();
 // Pieces of the ground that change (a jar broken, a lid slid aside) were each rendered in every state they can be in. Setting a state
 // pastes that render into the plate, and its heights into the height map, so the change is part of the ground and lit like the rest of it.
-const ST = { ready: false, cur: {}, cv: {}, hv: {}, box: {}, rc: {}, rh: {} };
+const SPR_LIFT = 0.22;                           // a flying piece is drawn a little brighter than its picture, as the ground shader does to the plate
+const ST = { ready: false, cur: {}, box: {}, im: null, hi: null, c: null, hc: null, t: null, sp: null, rubble: [], alpha: {} };
+const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function loadStates() {
   if (typeof STATES === 'undefined' || STATES.w !== plate.w) return;
-  const ims = ['states.jpg', 'states_m.png', 'states_h.png'].map(f => { const i = new Image(); i.src = BASE + f + VQ; return i; }); let n = 0;
-  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const ims = ['states.webp', 'states_h.png'].map(f => { const i = new Image(); i.src = BASE + f + VQ; return i; }); let n = 0;
   const done = () => {
-    if (++n < 3) return; const [a, m, hh] = ims;
+    if (++n < 2) return;
+    // both pictures are kept decoded, so the first blow lands as fast as the rest
+    if (window.createImageBitmap) Promise.all([ims[0], plate.im, ims[1], plate.hi].map(i => createImageBitmap(i))).then(b => go(...b), () => go(ims[0], plate.im, ims[1], plate.hi)); else go(ims[0], plate.im, ims[1], plate.hi);
+  };
+  const go = (a, pl, ah, ph) => {
     try {
+      ST.im = a; ST.pl = pl; ST.hi = ah; ST.ph = ph; ST.c = mkc(2, 2); ST.hc = mkc(2, 2); ST.t = mkc(2, 2); ST.sp = mkc(2, 2);
       for (const name in STATES.items) {
-        const it = STATES.items[name]; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; ST.cv[name] = {}; ST.hv[name] = {};
-        for (const k in it) {
-          const [x, y, w, h, ax, ay] = it[k], c = mk(w, h), q = c.getContext('2d'), ch = mk(w / 2, h / 2), qh = ch.getContext('2d');
-          q.drawImage(a, ax, ay, w, h, 0, 0, w, h); q.globalCompositeOperation = 'destination-in'; q.drawImage(m, ax, ay, w, h, 0, 0, w, h);
-          qh.drawImage(hh, ax / 2, ay / 2, w / 2, h / 2, 0, 0, w / 2, h / 2); qh.globalCompositeOperation = 'destination-in'; qh.drawImage(m, ax, ay, w, h, 0, 0, w / 2, h / 2);
-          ST.cv[name][k] = c; ST.hv[name][k] = ch; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h);
-        }
-        ST.box[name] = [x0, y0, x1 - x0, y1 - y0]; ST.rc[name] = mk(x1 - x0, y1 - y0); ST.rh[name] = mk((x1 - x0) / 2, (y1 - y0) / 2);
+        let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
+        for (const k in STATES.items[name]) { const [x, y, w, h] = STATES.items[name][k]; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + w); y1 = Math.max(y1, y + h); }
+        ST.box[name] = [x0, y0, x1 - x0, y1 - y0];
       }
-      ST.ready = true; for (const name in ST.cur) if (ST.cur[name]) setState(name, ST.cur[name]);
+      ST.ready = true;
+      { const name = Object.keys(ST.box).find(n => !ST.cur[n] && STATES.items[n][1]);                 // one change made and unmade now, while the visitor is still at the door, so the first real one is instant
+        if (name) { ST.cur[name] = 1; repaint(...ST.box[name]); ST.cur[name] = 0; repaint(...ST.box[name]); } }
+      for (const name in ST.cur) if (ST.cur[name]) repaint(...ST.box[name]);
     } catch (e) { console.warn('ground states not used:', e.message); }
   };
   for (const i of ims) i.onload = done;
 }
-function setState(name, k) {
-  ST.cur[name] = k; if (!ST.ready || !ST.box[name]) return;
-  const [x, y, w, h] = ST.box[name], it = STATES.items[name][k], c = ST.rc[name], q = c.getContext('2d'), hc = ST.rh[name], hq = hc.getContext('2d');
-  q.drawImage(plate.im, x, y, w, h, 0, 0, w, h); if (it) q.drawImage(ST.cv[name][k], it[0] - x, it[1] - y);
-  hq.drawImage(plate.hi, x / 2, y / 2, w / 2, h / 2, 0, 0, w / 2, h / 2); if (it) hq.drawImage(ST.hv[name][k], (it[0] - x) / 2, (it[1] - y) / 2);
+// A piece that breaks bit by bit is stored as a chain: whole, cracked (1), then one small change per bit knocked off, lowest bit first.
+function chain(name, k) {
+  if (!k) return []; if (!(STATES.pieces && STATES.pieces[name])) return [k];
+  const out = [1]; let acc = 0; for (let b = 0, m = k - 1; m >> b; b++) if (m >> b & 1) { acc |= 1 << b; out.push(1 + acc); }
+  return out;
+}
+function repaint(x, y, w, h, flat) {             // rebuild one box of the ground from the plate, whatever state each piece in it is in, and the rubble lying there
+  if (!ST.ready || !gl) return;
+  const PW = plate.im.naturalWidth, PH = plate.im.naturalHeight, x1 = Math.min(PW, (Math.ceil(x + w) + 1) & ~1), y1 = Math.min(PH, (Math.ceil(y + h) + 1) & ~1);
+  x = Math.max(0, Math.floor(x) & ~1); y = Math.max(0, Math.floor(y) & ~1); w = x1 - x; h = y1 - y; if (w <= 0 || h <= 0) return;
+  const c = ST.c, hc = ST.hc, t = ST.t; c.width = w; c.height = h; const q = c.getContext('2d'); q.drawImage(ST.pl, x, y, w, h, 0, 0, w, h);
+  let hq = null; if (!flat) { hc.width = w / 2; hc.height = h / 2; hq = hc.getContext('2d'); hq.drawImage(ST.ph, x / 2, y / 2, w / 2, h / 2, 0, 0, w / 2, h / 2); }
+  for (const name in ST.box) {
+    const k = ST.cur[name], b = ST.box[name]; if (!k || b[0] >= x1 || b[0] + b[2] <= x || b[1] >= y1 || b[1] + b[3] <= y) continue;
+    for (const kk of chain(name, k)) {
+      const it = STATES.items[name][kk]; if (!it) continue; const [ix, iy, iw, ih, ax, ay] = it;
+      q.drawImage(ST.im, ax, ay, iw, ih, ix - x, iy - y, iw, ih);
+      if (hq) { t.width = iw / 2; t.height = ih / 2; const tq = t.getContext('2d'); tq.drawImage(ST.hi, ax / 2, ay / 2, iw / 2, ih / 2, 0, 0, iw / 2, ih / 2); tq.globalCompositeOperation = 'destination-in'; tq.drawImage(ST.im, ax, ay, iw, ih, 0, 0, iw / 2, ih / 2); hq.drawImage(t, (ix - x) / 2, (iy - y) / 2); }
+    }
+  }
+  for (const r of ST.rubble) {                   // bits that were knocked off and came to rest: part of the ground now, with a shadow on the sand
+    if (r.x + r.m < x || r.x - r.m > x1 || r.y + r.m < y || r.y - r.m > y1) continue; const [, , rw, rh, ax, ay] = r.p;
+    q.save(); q.translate(r.x - x, r.y - y); q.rotate(r.rot); q.shadowColor = 'rgba(22,11,3,.62)'; q.shadowBlur = 4; q.shadowOffsetX = 3; q.shadowOffsetY = 3.4; q.drawImage(ST.im, ax, ay, rw, rh, -rw / 2, -rh / 2, rw, rh); q.restore();
+  }
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, plate.tex); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
-  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texSubImage2D(gl.TEXTURE_2D, 0, x / 2, y / 2, gl.RGBA, gl.UNSIGNED_BYTE, hc); gl.activeTexture(gl.TEXTURE0);
-  const sc = plate.hw / plate.hi.naturalWidth, gx = Math.floor(x / 2 * sc), gy = Math.floor(y / 2 * sc), gw = Math.min(plate.hw - gx, Math.ceil(w / 2 * sc) + 1), gh = Math.min(plate.hh - gy, Math.ceil(h / 2 * sc) + 1);
-  plate.hx.drawImage(hc, x / 2 * sc, y / 2 * sc, w / 2 * sc, h / 2 * sc);                    // and the coarse copy the page itself reads heights from
-  const d = plate.hx.getImageData(gx, gy, gw, gh).data;
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) plate.hm[(gy + j) * plate.hw + gx + i] = d[(j * gw + i) * 4] / 255 * (PL.Z1 - PL.Z0) + PL.Z0;
+  if (!flat) {
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texSubImage2D(gl.TEXTURE_2D, 0, x / 2, y / 2, gl.RGBA, gl.UNSIGNED_BYTE, hc);
+    const sc = plate.hw / plate.hi.naturalWidth, gx = Math.floor(x / 2 * sc), gy = Math.floor(y / 2 * sc), gw = Math.min(plate.hw - gx, Math.ceil(w / 2 * sc) + 1), gh = Math.min(plate.hh - gy, Math.ceil(h / 2 * sc) + 1);
+    plate.hx.drawImage(hc, x / 2 * sc, y / 2 * sc, w / 2 * sc, h / 2 * sc);                    // and the coarse copy the page itself reads heights from
+    const d = plate.hx.getImageData(gx, gy, gw, gh).data;
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) plate.hm[(gy + j) * plate.hw + gx + i] = d[(j * gw + i) * 4] / 255 * (PL.Z1 - PL.Z0) + PL.Z0;
+  }
+  gl.activeTexture(gl.TEXTURE0);
+}
+function setState(name, k) { ST.cur[name] = k; if (ST.ready && ST.box[name]) repaint(...ST.box[name]); }
+const pxu = () => plate.im.naturalWidth / (2 * PL.XW);                       // plate pixels to one unit of ground
+function pieceAlpha(name, i) {                   // the cut-out of one bit, kept for telling whether the pointer is on it
+  const key = name + i; if (ST.alpha[key]) return ST.alpha[key];
+  const p = STATES.pieces[name][i], c = mkc(p[2], p[3]), q = c.getContext('2d'); q.drawImage(ST.im, p[4], p[5], p[2], p[3], 0, 0, p[2], p[3]);
+  const d = q.getImageData(0, 0, p[2], p[3]).data, a = new Uint8Array(p[2] * p[3]); for (let j = 0; j < a.length; j++) a[j] = d[j * 4 + 3];
+  return ST.alpha[key] = a;
+}
+function pieceAt(name, ux, uy, mask) {           // the bit still in place under the pointer; failing that, the nearest one left
+  const ps = STATES.pieces[name], k = pxu(), px = ((L.portrait ? uy : ux) + PL.XW) * k, py = ((L.portrait ? ux : uy) + PL.YH) * k; let best = -1, bd = 1e9;
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i]; if (!p || mask >> i & 1) continue; const lx = Math.floor(px - p[0]), ly = Math.floor(py - p[1]);
+    if (lx >= 0 && ly >= 0 && lx < p[2] && ly < p[3] && pieceAlpha(name, i)[ly * p[2] + lx] > 60) return i;
+    const d = Math.hypot(px - p[0] - p[2] / 2, py - p[1] - p[3] / 2); if (d < bd) { bd = d; best = i; }
+  }
+  return best;
+}
+function clearAt(x, y) {                         // a patch of open, level ground at this point on screen: nothing standing on it, no rubble already there
+  if (x * x + y * y < 1.75) return false; const ix = L.portrait ? y : x, iy = L.portrait ? x : y, k = pxu(), px = (ix + PL.XW) * k, py = (iy + PL.YH) * k; let lo = 9, hi = -9;
+  for (let i = 0; i < 9; i++) { const a = i * 0.785, r = i ? 0.12 : 0, z = plateZ(ix + Math.cos(a) * r, iy + Math.sin(a) * r); lo = Math.min(lo, z); hi = Math.max(hi, z); }
+  if (hi - lo > 0.075) return false;
+  for (const r of ST.rubble) if (Math.hypot(r.x - px, r.y - py) < 0.13 * k) return false;
+  return true;
+}
+function knock(name, i, ux, uy) {                // bit i comes away from the blow: the very picture of it lifts off, tumbles and lands on open ground
+  const p = STATES.pieces[name][i], k = pxu(), wx = (p[0] + p[2] / 2) / k - PL.XW, wy = (p[1] + p[3] / 2) / k - PL.YH, cx = L.portrait ? wy : wx, cy = L.portrait ? wx : wy;
+  const d = Math.hypot(cx - ux, cy - uy), a0 = d < 0.015 ? Math.random() * TAU : Math.atan2(cy - uy, cx - ux); let a = a0, far = 0.34;
+  pick: for (const j of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5]) for (const q of [0.3, 0.4, 0.5, 0.62]) {
+    const aa = a0 + j * 0.5 + (Math.random() - 0.5) * 0.3, dd = q + Math.random() * 0.05;
+    if (clearAt(cx + Math.cos(aa) * dd, cy + Math.sin(aa) * dd)) { a = aa; far = dd; break pick; }
+  }
+  const vz = 1.75 + Math.random() * 0.5, v = far / (0.2522 * vz + 0.028);       // thrown so that, after its one bounce and a short skid, it stops there
+  const b = { spr: p, pts: [], x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, z: 0.03, vz, rot: 0, vr: (Math.random() - 0.5) * 9, tilt: 0, vt: 0, col: '', solid: true, delay: 0, life: 0, max: 40 };
+  if (reduced) { b.x += Math.cos(a) * far; b.y += Math.sin(a) * far; b.rot = a; settle(b); } else bodies.push(b);
+  return [cx, cy];
+}
+function settle(b) {                             // where it stops, it is painted into the ground and lit like everything else there
+  if (b.x * b.x + b.y * b.y < 1.0 || ST.rubble.length >= 70) return;
+  const k = pxu(), m = Math.hypot(b.spr[2], b.spr[3]) / 2 + 10, r = { p: b.spr, x: Math.round(((L.portrait ? b.y : b.x) + PL.XW) * k), y: Math.round(((L.portrait ? b.x : b.y) + PL.YH) * k), rot: b.rot, m };
+  ST.rubble.push(r); repaint(r.x - m, r.y - m, 2 * m, 2 * m, true);
 }
 function plateZ(wx, wy) { return plate.hm[(clamp((wy / (2 * PL.YH) + 0.5) * plate.hh, 0, plate.hh - 1) | 0) * plate.hw + (clamp((wx / (2 * PL.XW) + 0.5) * plate.hw, 0, plate.hw - 1) | 0)]; }
 function plateAt(x, y) {                        // for a spot on the ground: where it sits in the plate, and how high it is
@@ -1141,7 +1211,7 @@ function landPiece(pc) {                         // the pool fills its pane and 
   if (gl) { p.state = 'set'; paintPane(p); uploadPane(p); } else { p.state = 'setting'; p.t = 0; setting.push(p); }
   g.setCount++; S.setTotal++;
   if (!reduced) cooling.push({ p, t: 0 });
-  Snd.tick(pan(p.cx), Math.min(Math.hypot(p.cx, p.cy), 1.4) * 5 + Math.random() * 3);
+  if (S.done || S.setTotal % 2 === 0) Snd.tick(pan(p.cx), Math.min(Math.hypot(p.cx, p.cy), 1.4) * 5 + Math.random() * 3);   // every other pane while the whole window is filling, so the ticks stay a patter and not a buzz
   log(`<b>lava</b> cooled to ${p.hue} → ${g.name} ${g.setCount}/${g.panes.length}`);
   if (g.setCount >= g.panes.length && g.state === 'building') { g.state = 'solder'; g.solderT = 0; Snd.hiss(g.kind === 'center' ? 0 : pan(p.cx * 0.6)); log(`<b>glass</b> sealing ${g.name}`, true); }
 }
@@ -1208,7 +1278,7 @@ function drawFlows() {
   fx.restore();
 }
 function openPane(p) {                          // open an empty pane and let the lake rise into it
-  if (S.lake < 0.8 || flows.length >= (L.portrait ? 36 : 54)) return false;
+  if (S.lake < 0.8 || flows.length >= (L.portrait ? 64 : 110)) return false;
   const [cx, cy] = centroidOf(p.pts);
   p.pieces = [{ pane: p, poly: p.pts, cx, cy, placed: false, t: 0 }];
   p.placed = 0; p.state = 'open'; p.queued = false; openPanes.push(p);
@@ -1234,22 +1304,24 @@ const SPOTS = [                                   // four corners, each a few th
   { kind: 'brazier', i: 1, x: 1.78, y: -0.76, z: 0.33, r: 0.16 },
   { kind: 'brazier', i: 2, x: 1.95, y: 0.13, z: 0.33, r: 0.16 },
   { kind: 'door', x: STAIR.x + STAIR.dx * 0.42, y: STAIR.y + STAIR.dy * 0.42, z: -0.15, r: 0.27 },
-  { kind: 'well', x: -1.86, y: 0.95, z: 0.25, r: 0.25 },
-  { kind: 'gong', x: -1.6, y: 0.42, z: 0.17, r: 0.19 },
-  { kind: 'jar', i: 0, x: -1.33, y: 0.86, z: 0.15, r: 0.105 },
-  { kind: 'jar', i: 1, x: -1.42, y: 1.07, z: 0.15, r: 0.105 },
+  { kind: 'urn', i: 0, x: -2.11, y: 1.031, z: 0.27, z0: 0.27, r: 0.24 },
+  { kind: 'urn', i: 1, x: -1.808, y: 0.765, z: 0.23, z0: 0.23, r: 0.24 },
+  { kind: 'urn', i: 2, x: -1.58, y: 0.432, z: 0.26, z0: 0.26, r: 0.24 },
   { kind: 'tomb', x: 1.8, y: 0.92, z: 0.2, r: 0.27 },
   { kind: 'rune', i: 0, x: 1.42, y: 0.6, z: 0.09, r: 0.1 },
   { kind: 'rune', i: 1, x: 1.36, y: 0.84, z: 0.09, r: 0.1 },
   { kind: 'rune', i: 2, x: 1.45, y: 1.12, z: 0.09, r: 0.1 },
   ...KEY_A.map((a, i) => ({ kind: 'key', i, x: Math.cos(a) * 1.09, y: Math.sin(a) * 1.09, z: 0.29, r: 0.13 })),
 ];
-const BUCKET = { x: -1.896, y: 1.098, z: 0.33 }, RUNE_ORDER = [2, 0, 1], RUNE_NOTE = [293.66, 369.99, 220];      // the marked stones answer in the order of the glass in the tomb
+const GOLD = [[255, 196, 60], [255, 214, 110], [226, 160, 40]], RUNE_ORDER = [2, 0, 1], RUNE_NOTE = [293.66, 369.99, 220];      // the marked stones answer in the order of the glass in the tomb
 const STONE = [[176, 146, 108], [150, 122, 90], [196, 168, 130]], CLAY = [[150, 72, 36], [128, 58, 30], [172, 92, 50]], GEMS = ['hsla(352,90%,56%,.9)', 'hsla(222,90%,58%,.9)', 'hsla(38,95%,55%,.9)', 'hsla(140,70%,45%,.9)', 'hsla(275,80%,62%,.9)'];
-const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], ripples: [], glints: [], rock: 0, jar: [0, 0], lid: 0, lidBusy: false, well: 0, wellBusy: false, seq: [], runeBusy: false, gong: [], gongAt: -9, flareAt: -99, t0: 0, built: 0 };
+const M = { pieces: 0, fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], lid: 0, lidBusy: false, seq: [], runeBusy: false, jolt: null, chime: 0, flareAt: -99, t0: 0, built: 0 };
 function resetSpots() {
-  Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], ripples: [], glints: [], rock: 0, jar: [0, 0], lid: 0, lidBusy: false, well: 0, wellBusy: false, seq: [], runeBusy: false, gong: [], gongAt: -9, flareAt: -99, built: 0 });
+  Object.assign(M, { fire: [0, 0, 0], fl: [0, 0, 0], door: 0, dg: 0, hour: 0, hov: null, later: [], embers: [], glints: [], lid: 0, lidBusy: false, seq: [], runeBusy: false, jolt: null, chime: 0, flareAt: -99, built: 0 });
+  const rub = ST.rubble; ST.rubble = [];
   for (const name in ST.cur) if (ST.cur[name]) setState(name, 0);
+  for (const r of rub) repaint(r.x - r.m, r.y - r.m, 2 * r.m, 2 * r.m, true);
+  for (const s of SPOTS) if (s.z0) s.z = s.z0;
 }
 function spotPos(s, z) {                         // where it shows on screen: tall things lean away from the eye, as the ground does
   const zz = z === undefined ? s.z : z, k = 1 - zz / PL.D, sh = zz / (PL.D - zz);
@@ -1279,7 +1351,17 @@ function chips(sx, sy, n, cols, size, sp, solid) {   // bits knocked off somethi
       col: solid ? `rgb(${c.map(q => Math.min(255, Math.round(q * sh))).join(',')})` : c, solid, delay: 0, life: 0, max: 14 + Math.random() * 10 });
   }
 }
-function touchSpot(s) {
+function jolt(s, ux, uy, amp) {                  // the thing struck flinches under the blow: the ground picture itself is nudged there for a moment
+  if (reduced) return; const k = 1 - s.z / PL.D, x = s.x / k, y = s.y / k, cx = L.portrait ? uy : ux, cy = L.portrait ? ux : uy; let dx = x - cx, dy = y - cy; const d = Math.hypot(dx, dy) || 1;
+  M.jolt = { x, y, r: s.r * 1.5, a: 0.011 * amp, t: 0, dx: d < 0.02 ? 0.7 : dx / d, dy: d < 0.02 ? 0.7 : dy / d };
+}
+function spill(s, x, y, big, pn) {               // what an urn held comes out through the break
+  const [gx, gy] = unlift(x, y);
+  if (s.i === 0) { chips(x, y, 6 * big, GEMS, 0.02, 0.85, false); Snd.bell([659.25, 783.99, 880][(Math.random() * 3) | 0], 0.05, pn); }
+  else if (s.i === 1) { chips(x, y, 7 * big, GOLD, 0.0125, 0.8, true); Snd.bell(880, 0.05, pn); later(0.06, () => Snd.bell(1174.66, 0.035, pn)); M.glints.push({ s, t: 0.3, rgb: '255,214,120' }); }
+  else { puff(gx, gy, 12 * big, 0.5); later(0.1, () => puff(gx, gy, 8 * big, 0.35)); Snd.hiss(pn); }
+}
+function touchSpot(s, ux, uy) {
   const [gx, gy] = spotGround(s), pn = pan(gx), [sx, sy] = spotPos(s);
   if (s.kind === 'key') { const k = keyPetal(s), g = groups[1 + k]; if (S.done || g.state === 'lit') playCard(k); else Snd.tick(pn, 3); return; }
   if (s.kind === 'brazier') {                    // light all three and the vault door opens
@@ -1299,46 +1381,38 @@ function touchSpot(s) {
     Snd.bell([146.83, 110, 98][M.hour], 0.13, pn);
     return;
   }
-  if (s.kind === 'rock') {                       // every blow knocks chips off; every second one, a piece comes away; at the last it splits on what was inside
-    const was = ST.cur.rock || 0, [cx, cy] = spotPos(s, 0.12);
-    if (was >= 4) { Snd.bell([523.25, 587.33, 659.25, 783.99, 880][M.rock++ % 5], 0.09, pn); M.glints.push({ s, t: 0, rgb: '255,236,200' }); return; }
-    const k = Math.min(4, ++M.rock >> 1), brk = k > was;
-    Snd.tick(pn, 1); later(0.03, () => Snd.tick(pn, 4 + Math.random() * 3)); S.shake = Math.max(S.shake, brk ? 0.6 : 0.25);
-    chips(cx, cy, brk ? 13 : 5, STONE, 0.017, brk ? 1.1 : 0.8, true); puff(gx, gy, brk ? 8 : 3, 0.3);
-    if (brk) { setState('rock', k); Snd.tick(pn, 0); }
-    if (brk && k === 4) later(0.15, () => { Snd.bell(523.25, 0.1, pn); Snd.bell(783.99, 0.07, pn); Snd.bell(1046.5, 0.05, pn); S.flare = Math.max(S.flare, 0.35); M.glints.push({ s, t: 0, rgb: '255,236,200' }); });
-    return;
-  }
-  if (s.kind === 'gong') {                       // the one thing here that plainly asks to be struck: everything loose on the ground jumps
-    Snd.bell(73.42, 0.3, pn); Snd.bell(110, 0.12, pn); Snd.tick(pn, 0); S.shake = Math.max(S.shake, 0.3); M.gongAt = T;
-    for (const b of bodies) if (b.delay <= 0 && b.z <= 0) { b.vz = 0.9 + Math.random() * 0.9; b.z = 1e-4; b.vr += (Math.random() - 0.5) * 8; b.max = Math.max(b.max, b.life + 6); }
-    for (const w of weeds) { w.vz = Math.max(w.vz, 1.6); w.z = Math.max(w.z, 0.01); }
-    for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; puff(gx + Math.cos(a) * 0.3, gy + Math.sin(a) * 0.24, 2, 0.25); }
-    M.gong = M.gong.filter(t => T - t < 2.6); M.gong.push(T);
-    if (M.gong.length >= 3) { M.gong = []; later(0.12, () => { Snd.bell(55, 0.34, pn); Snd.bell(82.41, 0.16, pn); S.shake = 1; S.flare = Math.max(S.flare, 0.5); }); }
-    return;
-  }
-  if (s.kind === 'well') {                       // the bucket goes down, the water answers, and it comes back up with whatever it found
-    if (M.wellBusy) { Snd.tick(pn, 3); return; }
-    const b = { x: BUCKET.x, y: BUCKET.y }, [bx, by] = spotPos(b, BUCKET.z), [bgx, bgy] = spotGround(b), had = M.well; M.wellBusy = true;
-    if (had === 2) { puff(bgx, bgy, 6, 0.25); Snd.hiss(pn); }                                  // what it held is tipped out first
-    else if (had === 3) { chips(bx, by, 6, GEMS, 0.03, 0.7, false); Snd.bell(659.25, 0.07, pn); }
-    else if (had === 4) { chips(bx, by, 7, [[255, 196, 60], [255, 214, 110], [226, 160, 40]], 0.02, 0.8, true); Snd.bell(880, 0.07, pn); }
-    M.well = 1; setState('well', 1); Snd.tick(pn, 9);
-    later(0.75, () => { M.ripples.push({ t: 0 }); Snd.tick(pn, 0); Snd.bell(196, 0.05, pn); });
-    later(2.0, () => {
-      const q = Math.random(), k = q < 0.06 ? 4 : q < 0.32 ? 3 : 2; M.well = k; M.wellBusy = false; setState('well', k); Snd.tick(pn, 5); later(0.07, () => Snd.tick(pn, 2));
-      if (k === 4) { Snd.bell(523.25, 0.12, pn); Snd.bell(783.99, 0.09, pn); Snd.bell(1046.5, 0.06, pn); S.flare = Math.max(S.flare, 0.45); M.glints.push({ s: b, z: BUCKET.z, t: 0, rgb: '255,214,120' }); }
-      else if (k === 3) { Snd.bell(659.25, 0.07, pn); M.glints.push({ s: b, z: BUCKET.z, t: 0, rgb: '220,230,255' }); }
-    });
-    return;
-  }
-  if (s.kind === 'jar') {                        // one knock cracks it, the next breaks it
-    const n = M.jar[s.i];
-    if (n >= 2) { Snd.tick(pn, 2); puff(gx, gy, 2, 0.2); return; }
-    M.jar[s.i] = n + 1; setState('jar' + s.i, n + 1); chips(sx, sy, n ? 12 : 4, CLAY, 0.02, n ? 0.9 : 0.6, true);
-    Snd.tick(pn, 11); later(0.04, () => Snd.tick(pn, 7));
-    if (n) { Snd.shatter(pn, false); puff(gx, gy, 7, 0.35); S.shake = Math.max(S.shake, 0.4); }
+  if (s.kind === 'rock' || s.kind === 'urn') {   // the first blow cracks it right through; each one after knocks out the piece under the pointer
+    const rock = s.kind === 'rock', name = rock ? 'rock' : 'urn' + s.i, ps = (ST.ready && STATES.pieces && STATES.pieces[name]) || [], n = ps.length, full = (1 << n) - 1, cur = ST.cur[name] || 0, cols = rock ? STONE : CLAY;
+    if (!n) { Snd.tick(pn, 3); return; }
+    if (!cur) {
+      setState(name, 1); jolt(s, ux, uy, 1); chips(ux, uy, rock ? 6 : 4, cols, 0.015, 0.7, true); puff(gx, gy, 3, 0.3); S.shake = Math.max(S.shake, 0.22);
+      if (rock) { Snd.tick(pn, 1); later(0.03, () => Snd.tick(pn, 5)); } else { Snd.tick(pn, 11); later(0.04, () => Snd.tick(pn, 7)); }
+      return;
+    }
+    let mask = cur - 1; for (let i = 0; i < n; i++) if (!ps[i]) mask |= 1 << i;
+    if (mask === full) {                         // nothing left to break, but it still answers
+      jolt(s, ux, uy, 0.5);
+      if (rock) { Snd.bell([523.25, 587.33, 659.25, 783.99, 880][M.chime++ % 5], 0.09, pn); M.glints.push({ s, t: 0, rgb: '255,236,200' }); }
+      else { spill(s, sx, sy, 0.5, pn); Snd.tick(pn, 8); }
+      return;
+    }
+    const i = pieceAt(name, ux, uy, mask); mask |= 1 << i; const [cx, cy] = knock(name, i, ux, uy), last = mask === full;
+    setState(name, 1 + mask); jolt(s, ux, uy, 1.4); S.shake = Math.max(S.shake, last ? 0.55 : 0.35);
+    chips(cx, cy, rock ? 9 : 6, cols, rock ? 0.016 : 0.018, rock ? 1.0 : 0.9, true); puff(gx, gy, rock ? 6 : 4, 0.3);
+    if (rock) {
+      Snd.tick(pn, 0); later(0.03, () => Snd.tick(pn, 4 + Math.random() * 3)); later(0.12, () => Snd.bell([523.25, 587.33, 659.25, 783.99, 880, 1046.5][i % 6], last ? 0.02 : 0.045, pn));   // the glass inside rings as it is uncovered
+      if (last) later(0.15, () => { Snd.bell(523.25, 0.1, pn); Snd.bell(783.99, 0.07, pn); Snd.bell(1046.5, 0.05, pn); S.flare = Math.max(S.flare, 0.35); M.glints.push({ s, t: 0, rgb: '255,236,200' }); });
+    } else {
+      Snd.shatter(pn, false); spill(s, cx, cy, last ? 2 : 1, pn);
+      if (last) {
+        s.z = 0.08;
+        if ([0, 1, 2].every(j => (ST.cur['urn' + j] || 0) - 1 === full)) later(0.4, () => {            // all three emptied: the five notes of the window, low to high
+          PETAL_NOTES.forEach((f, j) => later(0.11 * j, () => Snd.bell(f, 0.11, pn * (1 - j / 4))));
+          later(0.6, () => { Snd.bell(293.66, 0.09, 0); Snd.bell(440, 0.07, 0); Snd.bell(587.33, 0.06, 0); S.flare = Math.max(S.flare, 0.5); });
+          for (const u of SPOTS) if (u.kind === 'urn') M.glints.push({ s: u, t: 0, rgb: '255,226,170' });
+        });
+      }
+    }
     return;
   }
   if (s.kind === 'tomb') {                       // the lid grinds aside a little further each time; once it is off, the next push sets it back
@@ -1375,7 +1449,7 @@ function updateSpots(dt) {
   if (!reduced) for (const s of SPOTS) if (s.kind === 'brazier' && M.fl[s.i] > 0.5 && Math.random() < dt * 9 && M.embers.length < 90) M.embers.push({ s, ox: (Math.random() - 0.5) * 0.06, oy: (Math.random() - 0.5) * 0.06, vx: 0.1 + Math.random() * 0.16, vy: (Math.random() - 0.5) * 0.12, life: 0, max: 0.7 + Math.random() * 1.1 });
   for (const e of M.embers) { e.life += dt; e.ox += e.vx * dt; e.oy += e.vy * dt; }
   if (M.embers.length) M.embers = M.embers.filter(e => e.life < e.max);
-  for (const r of M.ripples) r.t += dt; if (M.ripples.length) M.ripples = M.ripples.filter(r => r.t < 1.8);
+  if (M.jolt && (M.jolt.t += dt) > 0.4) M.jolt = null;
   for (const r of M.glints) r.t += dt; if (M.glints.length) M.glints = M.glints.filter(r => r.t < 0.9);
 }
 function blob(x, y, r, rgb, a) {                 // a soft round light, added to what is under it
@@ -1408,16 +1482,6 @@ function drawSpots() {
   if (M.dg > 0.01) {                                                            // the open door: the light in it is the lake's, and it moves
     const pulse = 0.8 + 0.2 * Math.sin(T * 2.1) * Math.sin(T * 5.3), [x, y] = at({ x: STAIR.x + STAIR.dx * STAIR.L * 0.9, y: STAIR.y + STAIR.dy * STAIR.L * 0.9 }, -0.28);
     blob(x, y, R * 0.2, '255,140,50', M.dg * pulse * 0.35);
-  }
-  for (const r of M.ripples) {                                                  // rings on the water, far down
-    const w = SPOTS.find(q => q.kind === 'well'), [x, y] = at({ x: -1.85, y: 0.92 }, 0.03);
-    for (let j = 0; j < 3; j++) { const u = r.t / 1.8 - j * 0.16; if (u <= 0 || u >= 1) continue; fx.globalAlpha = (1 - u) * 0.75; fx.strokeStyle = 'rgb(190,230,255)'; fx.lineWidth = 1.3; fx.beginPath(); fx.arc(x, y, R * 0.125 * u, 0, TAU); fx.stroke(); }
-    if (r.t < 0.3) blob(x, y, R * 0.07, '210,240,255', (1 - r.t / 0.3) * 0.8);
-  }
-  fx.globalAlpha = 1;
-  if (T - M.gongAt < 2.2) {                                                     // the struck gong shivers in the light
-    const t = T - M.gongAt, g = SPOTS.find(q => q.kind === 'gong'), [x, y] = at(g), a = Math.exp(-t * 2.2);
-    blob(x + Math.sin(t * 61) * R * 0.006 * a, y, R * 0.2, '255,214,140', a * (0.3 + 0.2 * Math.sin(t * 47)));
   }
   for (const g of M.glints) { const u = g.t / 0.9, [x, y] = at(g.s, g.z); blob(x, y, R * (0.1 + 0.16 * u), g.rgb, (1 - u) * (1 - u) * 0.8); }
   fx.restore();
@@ -1475,7 +1539,7 @@ function scatter(ux, uy, ts) {                  // the pointer sweeps loose glas
   const dt = Math.max(0.008, (ts - lp[2]) / 1000); let vx = (ux - lp[0]) / dt, vy = (uy - lp[1]) / dt; const sp = Math.hypot(vx, vy);
   if (sp < 0.05) return; vx /= sp; vy /= sp; const pw = Math.min(1, sp / 2.5); let hit = 0;
   for (const b of bodies) {
-    if (b.delay > 0) continue; const dx = b.x - ux, dy = b.y - uy, d2 = dx * dx + dy * dy; if (d2 > 0.0121) continue;
+    if (b.delay > 0 || b.spr) continue; const dx = b.x - ux, dy = b.y - uy, d2 = dx * dx + dy * dy; if (d2 > 0.0121) continue;
     const d = Math.sqrt(d2) || 1e-4, f = (1 - d / 0.11) * (0.35 + 0.65 * pw) * (0.7 + Math.random() * 0.6);
     b.vx += (dx / d * 1.5 + vx * 1.1) * f; b.vy += (dy / d * 1.5 + vy * 1.1) * f; b.vz = Math.max(b.vz, 0) + f * (1.1 + Math.random() * 0.9); if (b.z <= 0) b.z = 1e-4;
     b.vr += (Math.random() - 0.5) * 22 * f; b.vt += (Math.random() - 0.5) * 26 * f; b.max = Math.max(b.max, b.life + 9); hit++;
@@ -1526,7 +1590,7 @@ function update(dt) {
   S.flare = Math.max(0, S.flare - dt * 0.5); S.shake = Math.max(0, S.shake - dt * 5);
   if (S.started && !S.done) S.dayTarget = 0.82 * S.setTotal / Math.max(1, S.total);   // dawn comes up as the window fills
   S.day += (S.dayTarget - S.day) * Math.min(1, dt * 0.9);
-  if (S.started) S.lake = Math.min(1, S.lake + dt / 2.4); S.openF += (1 - S.setTotal / Math.max(1, S.total) - S.openF) * Math.min(1, dt * 2);   // the vault fills once, and stays full
+  if (S.started) S.lake = Math.min(1, S.lake + dt / 1.7); S.openF += (1 - S.setTotal / Math.max(1, S.total) - S.openF) * Math.min(1, dt * 2);   // the vault fills once, and stays full
   S.mx += (S.tmx - S.mx) * Math.min(1, dt * 1.5); S.my += (S.tmy - S.my) * Math.min(1, dt * 1.5);
   S.camx = reduced ? 0 : clamp(S.mx, -1.8, 1.8) * 0.12; S.camy = reduced ? 0 : clamp(S.my, -1.8, 1.8) * 0.12;      // the eye leans a little towards the pointer, so the high ground shifts against the low
   [S.gx, S.gy] = unlift(S.tmx, S.tmy);
@@ -1552,7 +1616,7 @@ function update(dt) {
   for (const p of setting) { p.t += dt; if (p.t >= 0.26) { p.state = 'set'; paintPane(p); uploadPane(p); } }
   if (setting.length) setting = setting.filter(p => p.state === 'setting');
   if (S.started && !S.done && allLit) finish();
-  S.openAcc += dt * (S.done ? 75 : Math.max(24, S.total / 9)) * 0.7;   // panes opened for work per second: the whole window in about 17 s
+  S.openAcc += dt * (S.done ? 75 : Math.max(60, S.total / 4)) * 0.7;   // panes opened for work per second: the whole window in about 6 s
   while (S.openAcc >= 1 && queue.length) { const p = queue[0]; if (p.dead) { queue.shift(); continue; } if (!openPane(p)) break; queue.shift(); S.openAcc -= 1; }
   if (!queue.length) S.openAcc = Math.min(S.openAcc, 1);
   for (const p of openPanes) for (const pc of p.pieces) if (pc.placed) pc.t += dt;
@@ -1580,6 +1644,7 @@ function update(dt) {
       b.vz -= 9 * dt; b.z += b.vz * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.tilt += b.vt * dt;
       if (b.z <= 0) { b.z = 0; landed++; if (b.vz < -1.3) { b.vz *= -0.3; b.z = 1e-4; b.vx *= 0.45; b.vy *= 0.45; b.vr *= 0.5; b.vt *= 0.5; } else { b.vz = 0; b.vx *= 0.5; b.vy *= 0.5; } }
     } else {                                      // on the ground: a short skid, then it lies flat where it stopped
+      if (b.spr && b.vx * b.vx + b.vy * b.vy < 0.0016) { settle(b); b.max = b.life; continue; }
       const k = Math.max(0, 1 - 8 * dt); b.vx *= k; b.vy *= k; b.vr *= k; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt; b.tilt -= Math.sin(2 * b.tilt) * Math.min(1, 9 * dt) * 0.5;
       if (b.x * b.x + b.y * b.y < 0.955) b.max = Math.min(b.max, b.life + 0.5);      // anything left on the window drops through into the vault
     }
@@ -1601,6 +1666,7 @@ function render() {
   gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, plate.tex); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.activeTexture(gl.TEXTURE0);
   gl.viewport(0, 0, glc.width, glc.height); gl.useProgram(prog);
   gl.uniform1i(U.uPane, 0); gl.uniform1i(U.uLead, 1); gl.uniform1i(U.uH, 2);
+  { const j = M.jolt; gl.uniform4f(U.uJolt, j ? j.x : 0, j ? j.y : 0, j ? j.r : 1, j ? j.a * Math.exp(-j.t * 13) * Math.cos(j.t * 44) : 0); gl.uniform2f(U.uJoltD, j ? j.dx : 0, j ? j.dy : 0); }
   gl.uniform2f(U.uCam, S.camx, S.camy); gl.uniform1f(U.uHe, hE); gl.uniform1f(U.uPack, hPack ? 1 : 0);
   gl.uniform1i(U.uPl, 3); gl.uniform1i(U.uPlH, 4); gl.uniform1f(U.uPlate, plate.on ? 1 : 0); gl.uniform1f(U.uPlRes, plate.w || 1);
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uCenter, L.cx * L.gs, L.cy * L.gs); gl.uniform2f(U.uMouse, S.mx, S.my);
@@ -1655,8 +1721,16 @@ function drawFx() {
     sheen.addColorStop(0, 'rgba(255,255,255,.62)'); sheen.addColorStop(0.42, 'rgba(255,255,255,0)'); sheen.addColorStop(1, 'rgba(10,6,2,.3)');
     const path = b => { fx.beginPath(); b.pts.forEach((q, i) => i ? fx.lineTo(q[0] * R, q[1] * R) : fx.moveTo(q[0] * R, q[1] * R)); fx.closePath(); };
     for (const b of bodies) {
+      if (b.spr) {                                // a piece of stone or pot: its own rendered picture, turning as it flies
+        const p = b.spr, c = ST.sp, k = R / pxu() * (1 + 0.5 * b.z), dark = clamp(1 - (S.day - 0.08) / 0.6, 0, 1) * 0.85; c.width = p[2]; c.height = p[3]; const q = c.getContext('2d');
+        q.drawImage(ST.im, p[4], p[5], p[2], p[3], 0, 0, p[2], p[3]); q.globalCompositeOperation = 'lighter'; q.globalAlpha = SPR_LIFT; q.drawImage(c, 0, 0); q.globalAlpha = 1;
+        if (dark > 0.02) { q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(8,11,24,${dark})`; q.fillRect(0, 0, p[2], p[3]); }
+        fx.save(); fx.translate(X + b.x * R, Y + b.y * R - b.z * R * 0.1); if (L.portrait) fx.transform(0, 1, 1, 0, 0, 0); fx.rotate(b.rot); fx.globalAlpha = Math.min(1, (b.max - b.life) / 0.3);
+        fx.shadowColor = `rgba(20,11,5,${0.55 / (1 + 3 * b.z)})`; fx.shadowBlur = (3 + 26 * b.z) * dpr; fx.shadowOffsetX = (2 + b.z * R * 0.3) * dpr; fx.shadowOffsetY = (2.2 + b.z * R * 0.33) * dpr;
+        fx.drawImage(c, -p[2] / 2 * k, -p[3] / 2 * k, p[2] * k, p[3] * k); fx.restore(); continue;
+      }
       const fade = Math.min(1, (b.max - b.life) / 0.5), face = Math.cos(b.tilt), sc = 1 + 0.9 * b.z, ky = 0.2 + 0.8 * Math.abs(face), px = X + b.x * R, py = Y + b.y * R, held = b.delay > 0;
-      if (!held) { fx.save(); fx.translate(px - b.z * R * 0.26 - 1, py + b.z * R * 0.34 + 1.6); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b); fx.globalAlpha = fade * 0.42 / (1 + 5 * b.z); fx.fillStyle = '#140b05'; fx.fill(); fx.restore(); }
+      if (!held) { fx.save(); fx.translate(px + b.z * R * 0.26 + 1, py + b.z * R * 0.34 + 1.6); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b); fx.globalAlpha = fade * 0.42 / (1 + 5 * b.z); fx.fillStyle = '#140b05'; fx.fill(); fx.restore(); }
       fx.save(); fx.translate(px, py - b.z * R * 0.1); fx.rotate(b.rot); fx.scale(sc, sc * ky); path(b);
       if (b.solid) { fx.globalAlpha = fade; fx.fillStyle = b.col; fx.fill(); fx.globalAlpha = fade * 0.3; fx.fillStyle = sheen; fx.fill(); fx.globalAlpha = fade * 0.6 * (1 - clamp(S.day, 0, 1)); fx.fillStyle = '#0c0703'; fx.fill(); fx.restore(); continue; }
       fx.globalAlpha = fade * (held ? 0.9 : 0.6); fx.fillStyle = b.col; fx.fill();
@@ -1723,7 +1797,7 @@ fxc.addEventListener('click', e => {
   const [ux, uy] = toUnit(e), g = groupAt(ux, uy);
   if (g && g.kind === 'petal') { if (S.sel !== g.k) openSection(g.k, ux, uy); return; }
   const sp = g ? null : spotAt(ux, uy);
-  if (sp) { touchSpot(sp); return; }
+  if (sp) { touchSpot(sp, ux, uy); return; }
   if (S.sel >= 0) { closeSection(); return; }
   if (!g) {                                            // a tap on the sand: tumbleweeds jump, the swarm bolts
     let hit = false; const [gx0, gy0] = unlift(ux, uy);
@@ -1738,7 +1812,7 @@ fxc.addEventListener('click', e => {
 const soundBtn = $('#sound');
 function syncSound() { soundBtn.textContent = Snd.on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(Snd.on)); }
 $('#begin').addEventListener('click', () => { Snd.unlock(); Snd.setOn(true); syncSound(); Snd.ui(); startBuild(); });
-$('#beginQuiet').addEventListener('click', () => { Snd.setOn(false); syncSound(); startBuild(); });
+$('#beginQuiet').addEventListener('click', () => { Snd.unlock(); Snd.setOn(false); syncSound(); startBuild(); });
 $('#close').addEventListener('click', () => closeSection());
 let smashTimer = 0;
 $('#replay').addEventListener('click', () => {        // break the whole window; the colony starts again
@@ -1767,8 +1841,9 @@ requestAnimationFrame(frame);
 // test hook: advance the simulation by fixed steps, independent of frame rate
 window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
+  set: (n, k) => setState(n, k), chips: (...a) => chips(...a),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
-    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rock: M.rock }),
+    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
 };
 })();
