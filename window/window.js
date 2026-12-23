@@ -1297,7 +1297,6 @@ function openPane(p) {                          // open an empty pane and let th
   launch(p.pieces[0], Math.random() * 0.12);
   return true;
 }
-let weeds = [], nextWeed = 2.5;
 const motes = Array.from({ length: 7 }, (_, i) => ({ x: Math.random() * 6 - 3, y: Math.random() * 5 - 2, r: 0.3 + Math.random() * 0.5, v: 0.22 + Math.random() * 0.3, a: 0.04 + Math.random() * 0.06, ph: i * 1.7 }));
 function puff(x, y, n, sp) {                     // a little cloud of kicked-up sand
   if (reduced) return;
@@ -1661,23 +1660,6 @@ function update(dt) {
   updateFlows(dt);
   for (const d of dust) { d.life += dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= 1 - 1.6 * dt; d.vy *= 1 - 1.6 * dt; }
   if (dust.length) dust = dust.filter(d => d.life < d.max);
-  // tumbleweeds blow through on the wind
-  if (!reduced && T > nextWeed && weeds.length < 3) {
-    nextWeed = T + 5 + Math.random() * 9;
-    const r = 0.085 + Math.random() * 0.07;
-    weeds.push({ x: L.x0 - 0.3, y: L.y0 + 0.25 + Math.random() * (L.y1 - L.y0 - 0.7), vx: 0.5, vy: (Math.random() - 0.5) * 0.12, wind: 0.42 + Math.random() * 0.4, r, z: 0, vz: 1 + Math.random(), rot: 0, h: 0, k: (Math.random() * 3) | 0 });
-  }
-  for (const w of weeds) {
-    w.vx += (w.wind * (0.8 + 0.35 * Math.sin(T * 0.7 + w.r * 60)) - w.vx) * dt * 0.8; w.vy *= 1 - 0.5 * dt;      // the wind that drives it rises and falls
-    if (plate.on) {                               // what it is rolling over: it climbs onto a stone in a hop and comes down off it, never snapping from one height to the next
-      const g = Math.max(0, plateAt(w.x + w.r * 0.6, w.y)[2]), up = g - w.h;
-      if (up > 0.05 && w.z < 0.02) { w.vz = Math.max(w.vz, 1.1 + up * 3); w.vx *= 0.8; }
-      w.h += up * Math.min(1, dt * (up > 0 ? 7 : 3.5));
-    }
-    w.x += w.vx * dt; w.y += w.vy * dt; w.rot += w.vx / w.r * dt; w.z += w.vz * dt; w.vz -= 7 * dt;
-    if (w.z < 0) { w.z = 0; w.vz = 0.5 + Math.random() * 1.1; puff(w.x, w.y + w.r * 0.6, 3, 0.25); }      // each bounce kicks up sand
-  }
-  if (weeds.length) weeds = weeds.filter(w => w.x < L.x1 + 0.4 && w.x > L.x0 - 0.6);
   const floor = L.y1 + 0.3;
   let landed = 0;
   for (const b of bodies) {
@@ -1738,19 +1720,6 @@ const sprite = (stops) => { const c = document.createElement('canvas'); c.width 
 const glow = sprite([[0, 'rgba(255,252,240,1)'], [0.16, 'rgba(255,236,190,.85)'], [0.5, 'rgba(255,205,125,.18)'], [1, 'rgba(255,190,100,0)']]);
 const sandPuff = sprite([[0, 'rgba(236,205,160,.55)'], [0.5, 'rgba(226,190,140,.22)'], [1, 'rgba(220,180,130,0)']]);
 const shadow = sprite([[0, 'rgba(20,8,0,.6)'], [0.5, 'rgba(20,8,0,.28)'], [1, 'rgba(20,8,0,0)']]);
-// Tumbleweeds: a ball of dry twigs, drawn once and rolled.
-const weedImgs = [0, 1, 2].map(k => {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), rnd = mulberry32(77 + k * 13);
-  x.translate(64, 64); x.lineCap = 'round';
-  for (let i = 0; i < 150; i++) {
-    const a = rnd() * TAU, b = a + 1.2 + rnd() * 2.6, r1 = 34 + rnd() * 26, r2 = 30 + rnd() * 30, m = rnd() * 0.75;
-    x.beginPath(); x.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-    x.quadraticCurveTo(Math.cos((a + b) / 2) * r1 * m, Math.sin((a + b) / 2) * r1 * m, Math.cos(b) * r2, Math.sin(b) * r2);
-    const lt = 22 + rnd() * 44; x.lineWidth = 0.7 + rnd() * 1.5; x.strokeStyle = `hsla(${30 + rnd() * 12},${32 + rnd() * 22}%,${lt}%,${0.55 + rnd() * 0.4})`; x.stroke();
-  }
-  return c;
-});
-const weedDark = weedImgs.map(im => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0b0a14'; x.fillRect(0, 0, 128, 128); return c; });   // the same ball in silhouette, laid over it as the light goes
 function polyPath(c, poly, k, ox, oy, cx, cy, scale) {
   c.beginPath();
   for (let i = 0; i < poly.length; i++) { const x = ox + (cx + (poly[i][0] - cx) * scale) * k, y = oy + (cy + (poly[i][1] - cy) * scale) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
@@ -1807,14 +1776,6 @@ function drawFx() {
     const [px, py] = lift(d.x, d.y);
     fx.globalAlpha = (1 - k) * (0.25 + 0.6 * day); fx.drawImage(sandPuff, X + px * R - sz, Y + py * R - sz, sz * 2, sz * 2);
   }
-  for (const w of weeds) {
-    const [lx, ly] = plate.on ? liftAt(w.x, w.y, w.h) : lift(w.x, w.y), wr = w.r * R, wx = X + lx * R, wy = Y + ly * R, lf = w.z * R * 0.22, dim = clamp(0.55 - 0.65 * day, 0, 0.6);
-    fx.globalAlpha = (0.2 + 0.32 * day) / (1 + w.z * 3); fx.drawImage(shadow, wx + lf * 0.9 + wr * 0.2 - wr * 1.25, wy + lf + wr * 0.3 - wr * 1.05, wr * 2.5, wr * 2.1);
-    fx.globalAlpha = 1; fx.save(); fx.translate(wx, wy - lf * 0.35); fx.rotate(w.rot);
-    fx.drawImage(weedImgs[w.k], -wr * 1.1, -wr * 1.1, wr * 2.2, wr * 2.2);
-    if (dim > 0.01) { fx.globalAlpha = dim; fx.drawImage(weedDark[w.k], -wr * 1.1, -wr * 1.1, wr * 2.2, wr * 2.2); }
-    fx.restore();
-  }
   if (!reduced) for (const m of motes) {                // big soft veils of dust blowing across, nearer than everything else
     const span = L.x1 - L.x0 + 2, mx = L.x0 - 1 + (((m.x + T * m.v) % span) + span) % span, my = m.y + Math.sin(T * 0.3 + m.ph) * 0.15, mr = m.r * R;
     fx.globalAlpha = m.a * (0.35 + 0.65 * day); fx.drawImage(sandPuff, X + mx * R - mr * 1.8, Y + my * R - mr, mr * 3.6, mr * 2);
@@ -1855,11 +1816,10 @@ fxc.addEventListener('click', e => {
   const sp = g ? null : spotAt(ux, uy);
   if (sp) { touchSpot(sp, ux, uy); return; }
   if (S.sel >= 0) { closeSection(); return; }
-  if (!g) {                                            // a tap on the sand: tumbleweeds jump, the swarm bolts
-    let hit = false; const [gx0, gy0] = unlift(ux, uy);
-    for (const w of weeds) if (Math.hypot(w.x - gx0, w.y - gy0) < w.r * 1.5) { w.vz = 2.4; w.z = Math.max(w.z, 0.01); w.vx += 0.5; w.vy += (w.y - gy0) * 4; hit = true; }
-    if (!hit && plate.on && (Math.hypot(gx0, gy0) < 1.2 || tallAt(gx0, gy0))) { chips(ux, uy, 3, STONE, 0.011, 0.55, true); Snd.tick(pan(ux), 1 + Math.random() * 2); return; }
-    puff(gx0, gy0, hit ? 8 : 5, 0.3); Snd.tick(pan(ux), 2 + Math.random() * 4);
+  if (!g) {                                            // a tap on the sand
+    const [gx0, gy0] = unlift(ux, uy);
+    if (plate.on && (Math.hypot(gx0, gy0) < 1.2 || tallAt(gx0, gy0))) { chips(ux, uy, 3, STONE, 0.011, 0.55, true); Snd.tick(pan(ux), 1 + Math.random() * 2); return; }
+    puff(gx0, gy0, 5, 0.3); Snd.tick(pan(ux), 2 + Math.random() * 4);
     return;
   }
   if (!(S.done || g.state === 'lit')) return;
@@ -1885,7 +1845,7 @@ addEventListener('resize', layout);
 function reset(autostart) {
   clearTimeout(panelTimer); panel.classList.remove('open'); hintEl.classList.remove('on');
   Object.assign(S, { started: false, done: false, sel: -1, hover: null, flare: 0, day: 0, dayTarget: 0 });
-  queue = []; bodies = []; sparks = []; setting = []; openPanes = []; dust = []; weeds = []; resetSpots();
+  queue = []; bodies = []; sparks = []; setting = []; openPanes = []; dust = []; resetSpots();
   flows = []; cooling = [];
   makeGroups(); fillRose(mulberry32(seed)); layout();
   $('#gate').classList.toggle('gone', !!autostart); if (autostart) startBuild();
@@ -1905,7 +1865,7 @@ requestAnimationFrame(frame);
 // test hook: advance the simulation by fixed steps, independent of frame rate
 window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
-  set: (n, k) => setState(n, k), chips: (...a) => chips(...a), weed: y => { nextWeed = 0; if (y !== undefined) weeds.push({ x: L.x0 - 0.3, y, vx: 0.5, vy: 0, wind: 0.6, r: 0.12, z: 0, vz: 1.2, rot: 0, h: 0, k: 0 }); return weeds.length; }, weeds: () => weeds.map(w => [...(plate.on ? liftAt(w.x, w.y, w.h) : lift(w.x, w.y)), ...lift(w.x, w.y), w.x]), draw: () => drawFx(),
+  set: (n, k) => setState(n, k), chips: (...a) => chips(...a), draw: () => drawFx(),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
     lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),

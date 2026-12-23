@@ -13,10 +13,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#2a1a10;color:var(--in
 /* Until the ground picture has loaded, a small still of the same ground at night stands in for it, laid out exactly as the canvas lays out the plate
    (window.js layout(): the plate is 7 x 5.4 window radii, centred on the window; tall screens turn it on its side). The canvas fades in over it. */
 #stage{position:fixed;inset:0;will-change:transform;--vh:1vh;--R:min(21.3vw,calc(34.5 * var(--vh)));--cy:calc(43.5 * var(--vh));
-  background:#262122 url(back.webp?v=20261222k) no-repeat calc(50vw - 3.5 * var(--R)) calc(var(--cy) - 2.7 * var(--R)) / calc(7 * var(--R)) calc(5.4 * var(--R))}
+  background:#262122 url(back.webp?v=20261222m) no-repeat calc(50vw - 3.5 * var(--R)) calc(var(--cy) - 2.7 * var(--R)) / calc(7 * var(--R)) calc(5.4 * var(--R))}
 @supports (height:1dvh){#stage{--vh:1dvh}}
 @media (max-width:699px){#stage{--R:min(42vw,calc(27 * var(--vh)));--cy:calc(40 * var(--vh))}}
-@media (orientation:portrait){#stage{background-image:url(back-p.webp?v=20261222k);background-position:calc(50vw - 2.7 * var(--R)) calc(var(--cy) - 3.5 * var(--R));background-size:calc(5.4 * var(--R)) calc(7 * var(--R))}}
+@media (orientation:portrait){#stage{background-image:url(back-p.webp?v=20261222m);background-position:calc(50vw - 2.7 * var(--R)) calc(var(--cy) - 3.5 * var(--R));background-size:calc(5.4 * var(--R)) calc(7 * var(--R))}}
 #gl{opacity:0;transition:opacity .9s ease}
 #stage.on #gl{opacity:1}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
