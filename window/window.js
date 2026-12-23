@@ -423,7 +423,7 @@ precision highp int;
 uniform sampler2D uPane, uLead;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uR, uTime, uDay, uGDay, uFlare, uCw;
-uniform int uHover;
+uniform int uHover; uniform float uWind;
 uniform float uLit[15];
 uniform float uPortrait;
 uniform sampler2D uH;
@@ -799,17 +799,21 @@ void main(){
     }
     }
     env += galb * vec3(1., .3, .05) * uLake * uOpenF * (.9 * exp(-(rr0 - 1.) / .16) + .25 * exp(-(rr0 - 1.) / .6)) * (1. - .85 * da);   // the lake's light spilling up over the kerb while the window stands open
-    // the air: sand blowing low, a thin haze that settles in the hollows, grains streaking past
-    float ws = fbm(vec2(dot(qs, WIND) * 1.4 - uTime * .22, dot(qs, vec2(-.38, .92)) * 8.));
-    env += (ambC + sunC) * vec3(.8, .62, .4) * smoothstep(.58, .82, ws) * .06;
+    // the air: a thin haze that settles in the hollows
+    // The wind is shown by what it carries: thin streamers of loose sand snaking over the ground, coming across in gusts. They lie on the sand, not in the air, and stop at anything that stands up out of it.
+    float su = dot(gq, WIND), sv = dot(gq, vec2(-.38, .92));
+    float gust = smoothstep(.4, .72, vn(vec2(su * .42 - uTime * .2, sv * .55 + uTime * .03)));
+    float wob = (vn(vec2(su * .75 - uTime * .32, sv * 1.3)) - .5) * .8 + (vn(vec2(su * 2.2 - uTime * .7, sv * 3.1)) - .5) * .16;      // each one wanders as it goes
+    float snake = smoothstep(.57, .8, fbm(vec2(su * 1.5 - uTime * .9, (sv + wob) * 7.5)));
+    snake *= (.55 + .6 * vn(gq * 34. - WIND * uTime * 2.6));                                                        // it is grains, not a sheet of light
+    snake *= gust * (1. - smoothstep(.04, .11, zh)) * smoothstep(-.12, -.04, zh) * smoothstep(1.0, 1.25, rr0);
+    env += (ambC + sunC) * vec3(.92, .76, .54) * snake * uWind;
     env *= 1. + .2 * da * dot(qs, -SD) / 2.2;                                                                   // brighter towards the sun
     float hz = fbm(qs * .8 + vec2(-uTime * .05, uTime * .018));
     vec3 hazeC = (ambC * .9 + sunC * .55) * vec3(.95, .74, .5);
     env = mix(env, hazeC, (smoothstep(.45, .85, hz) * .1 + .1 * smoothstep(.14, -.06, zh)) * (.4 + .6 * da) * (uPlate > .5 ? .35 : 1.));
     float shaft = fbm3(vec2(dot(qs, vec2(.737, -.676)) * 1.7 + uTime * .02, dot(qs, SD) * .22));
     env += sunC * vec3(1., .8, .55) * smoothstep(.5, .78, shaft) * .05;
-    vec2 gp = vec2(dot(qs, WIND) * 7. - uTime * 3.2, dot(qs, vec2(-.38, .92)) * 70.), gi = floor(gp);
-    env += (ambC + sunC) * .18 * step(.985, h21(gi)) * smoothstep(.5, 0., abs(fract(gp.y) - .5)) * smoothstep(0., .3, fract(gp.x)) * smoothstep(1., .6, fract(gp.x));
     float vg = smoothstep(1.3, 2.9, length(qs * vec2(.8, 1.)));                                                 // the edges fall away into warm dark
     env *= mix(vec3(1.), vec3(.5, .4, .42), vg);
     col = mix(col, env, smoothstep(.992, 1.002, rr0));
@@ -831,7 +835,7 @@ function initGL() {
     hProg = gl.createProgram(); gl.attachShader(hProg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(hProg, sh(gl.FRAGMENT_SHADER, FS.replace('#version 300 es', '#version 300 es\n#define BAKE'))); gl.linkProgram(hProg);
     if (!gl.getProgramParameter(hProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(hProg));
   } catch (e) { console.error('shader failed, using flat fallback:', e.message); gl = null; return; }
-  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uWind', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
   for (const n of ['uRes', 'uCenter', 'uR', 'uPortrait', 'uBake', 'uPack']) HU[n] = gl.getUniformLocation(hProg, n);
   hPack = !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) || /[?&]pack/.test(location.search);   // no float targets: pack the height into two bytes
   hTex = gl.createTexture(); hFbo = gl.createFramebuffer();
@@ -1028,6 +1032,10 @@ function lift(x, y, z) {                        // where a spot on the ground sh
     return L.portrait ? [wy, wx] : [wx, wy];
   }
   const k = (z === undefined ? groundZ(x, y) : z) / CAMD; return [(x - S.camx * k) / (1 - k), (y - S.camy * k) / (1 - k)];
+}
+function liftAt(x, y, zz) {                      // the same, for something carried at a height of its own over that spot
+  const px = L.portrait ? y : x, py = L.portrait ? x : y, k = 1 - zz / PL.D, s = zz / (PL.D - zz), wx = px / k - (L.portrait ? S.camy : S.camx) * s, wy = py / k - (L.portrait ? S.camx : S.camy) * s;
+  return L.portrait ? [wy, wx] : [wx, wy];
 }
 function unlift(x, y) {                         // and back: the spot of ground under a point on the screen
   if (plate.on) {
@@ -1651,11 +1659,16 @@ function update(dt) {
   if (!reduced && T > nextWeed && weeds.length < 3) {
     nextWeed = T + 5 + Math.random() * 9;
     const r = 0.085 + Math.random() * 0.07;
-    weeds.push({ x: L.x0 - 0.3, y: L.y0 + 0.25 + Math.random() * (L.y1 - L.y0 - 0.7), vx: 0.5, vy: (Math.random() - 0.5) * 0.12, wind: 0.42 + Math.random() * 0.4, r, z: 0, vz: 1 + Math.random(), rot: 0, k: (Math.random() * 3) | 0 });
+    weeds.push({ x: L.x0 - 0.3, y: L.y0 + 0.25 + Math.random() * (L.y1 - L.y0 - 0.7), vx: 0.5, vy: (Math.random() - 0.5) * 0.12, wind: 0.42 + Math.random() * 0.4, r, z: 0, vz: 1 + Math.random(), rot: 0, h: 0, k: (Math.random() * 3) | 0 });
   }
   for (const w of weeds) {
-    w.vx += (w.wind - w.vx) * dt * 0.8; w.vy *= 1 - 0.5 * dt;
-    w.x += w.vx * dt; w.y += w.vy * dt; w.rot += w.vx / w.r * dt * 0.8; w.z += w.vz * dt; w.vz -= 7 * dt;
+    w.vx += (w.wind * (0.8 + 0.35 * Math.sin(T * 0.7 + w.r * 60)) - w.vx) * dt * 0.8; w.vy *= 1 - 0.5 * dt;      // the wind that drives it rises and falls
+    if (plate.on) {                               // what it is rolling over: it climbs onto a stone in a hop and comes down off it, never snapping from one height to the next
+      const g = Math.max(0, plateAt(w.x + w.r * 0.6, w.y)[2]), up = g - w.h;
+      if (up > 0.05 && w.z < 0.02) { w.vz = Math.max(w.vz, 1.1 + up * 3); w.vx *= 0.8; }
+      w.h += up * Math.min(1, dt * (up > 0 ? 7 : 3.5));
+    }
+    w.x += w.vx * dt; w.y += w.vy * dt; w.rot += w.vx / w.r * dt; w.z += w.vz * dt; w.vz -= 7 * dt;
     if (w.z < 0) { w.z = 0; w.vz = 0.5 + Math.random() * 1.1; puff(w.x, w.y + w.r * 0.6, 3, 0.25); }      // each bounce kicks up sand
   }
   if (weeds.length) weeds = weeds.filter(w => w.x < L.x1 + 0.4 && w.x > L.x0 - 0.6);
@@ -1702,7 +1715,7 @@ function render() {
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uCenter, L.cx * L.gs, L.cy * L.gs); gl.uniform2f(U.uMouse, S.mx, S.my);
   gl.uniform1f(U.uR, L.R * L.gs); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uDay, S.day); gl.uniform1f(U.uGDay, Math.max(S.day, 0.9 * M.dg)); gl.uniform1f(U.uFlare, S.flare); gl.uniform1f(U.uCw, L.cw * L.gs);
   const hov = S.hover && S.started && (S.done || S.hover.state === 'lit') ? S.hover.id : -1;
-  gl.uniform1i(U.uHover, hov);
+  gl.uniform1i(U.uHover, hov); gl.uniform1f(U.uWind, reduced ? 0 : (window.__wind === undefined ? 0.11 : window.__wind));
   for (let i = 0; i < 15; i++) litArr[i] = groups[i] ? groups[i].lit : 0;
   gl.uniform1fv(U.uLit, litArr); gl.uniform1f(U.uPortrait, L.portrait ? 1 : 0);
   gl.uniform1f(U.uLake, S.lake); gl.uniform1f(U.uOpenF, S.openF);
@@ -1726,6 +1739,7 @@ const weedImgs = [0, 1, 2].map(k => {
   }
   return c;
 });
+const weedDark = weedImgs.map(im => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#0b0a14'; x.fillRect(0, 0, 128, 128); return c; });   // the same ball in silhouette, laid over it as the light goes
 function polyPath(c, poly, k, ox, oy, cx, cy, scale) {
   c.beginPath();
   for (let i = 0; i < poly.length; i++) { const x = ox + (cx + (poly[i][0] - cx) * scale) * k, y = oy + (cy + (poly[i][1] - cy) * scale) * k; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
@@ -1783,12 +1797,13 @@ function drawFx() {
     fx.globalAlpha = (1 - k) * (0.25 + 0.6 * day); fx.drawImage(sandPuff, X + px * R - sz, Y + py * R - sz, sz * 2, sz * 2);
   }
   for (const w of weeds) {
-    const [lx, ly] = lift(w.x, w.y), wr = w.r * R, wx = X + lx * R, wy = Y + ly * R, lf = w.z * R * 0.22;
+    const [lx, ly] = plate.on ? liftAt(w.x, w.y, w.h) : lift(w.x, w.y), wr = w.r * R, wx = X + lx * R, wy = Y + ly * R, lf = w.z * R * 0.22, dim = clamp(0.55 - 0.65 * day, 0, 0.6);
     fx.globalAlpha = (0.2 + 0.32 * day) / (1 + w.z * 3); fx.drawImage(shadow, wx + lf * 0.9 + wr * 0.2 - wr * 1.25, wy + lf + wr * 0.3 - wr * 1.05, wr * 2.5, wr * 2.1);
-    fx.globalAlpha = 1; fx.save(); fx.translate(wx, wy - lf * 0.35); fx.rotate(w.rot); fx.filter = `brightness(${(0.45 + 0.65 * day).toFixed(2)})`;
-    fx.drawImage(weedImgs[w.k], -wr * 1.1, -wr * 1.1, wr * 2.2, wr * 2.2); fx.restore();
+    fx.globalAlpha = 1; fx.save(); fx.translate(wx, wy - lf * 0.35); fx.rotate(w.rot);
+    fx.drawImage(weedImgs[w.k], -wr * 1.1, -wr * 1.1, wr * 2.2, wr * 2.2);
+    if (dim > 0.01) { fx.globalAlpha = dim; fx.drawImage(weedDark[w.k], -wr * 1.1, -wr * 1.1, wr * 2.2, wr * 2.2); }
+    fx.restore();
   }
-  fx.filter = 'none';
   if (!reduced) for (const m of motes) {                // big soft veils of dust blowing across, nearer than everything else
     const span = L.x1 - L.x0 + 2, mx = L.x0 - 1 + (((m.x + T * m.v) % span) + span) % span, my = m.y + Math.sin(T * 0.3 + m.ph) * 0.15, mr = m.r * R;
     fx.globalAlpha = m.a * (0.35 + 0.65 * day); fx.drawImage(sandPuff, X + mx * R - mr * 1.8, Y + my * R - mr, mr * 3.6, mr * 2);
@@ -1871,7 +1886,7 @@ requestAnimationFrame(frame);
 // test hook: advance the simulation by fixed steps, independent of frame rate
 window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
-  set: (n, k) => setState(n, k), chips: (...a) => chips(...a),
+  set: (n, k) => setState(n, k), chips: (...a) => chips(...a), weed: y => { nextWeed = 0; if (y !== undefined) weeds.push({ x: L.x0 - 0.3, y, vx: 0.5, vy: 0, wind: 0.6, r: 0.12, z: 0, vz: 1.2, rot: 0, h: 0, k: 0 }); return weeds.length; }, weeds: () => weeds.map(w => [...(plate.on ? liftAt(w.x, w.y, w.h) : lift(w.x, w.y)), ...lift(w.x, w.y), w.x]), draw: () => drawFx(),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
     lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
