@@ -343,7 +343,7 @@ const paneC = document.createElement('canvas'), pctx = paneC.getContext('2d', { 
 const heatCv = document.createElement('canvas'), hctx = heatCv.getContext('2d'); let heatTex = null, heatLive = true;
 const leadC = document.createElement('canvas'), lctx = leadC.getContext('2d');
 const L = { W: 0, H: 0, dpr: 1, gs: 1, cx: 0, cy: 0, R: 1, x0: 0, x1: 0, y0: 0, y1: 0, cw: 4 };
-const S = { started: false, done: false, sel: -1, hover: null, band: -1, flare: 0, shake: 0, day: 0, dayTarget: 0, setTotal: 0, total: 0,
+const S = { started: false, done: false, sel: -1, hover: null, flare: 0, shake: 0, day: 0, dayTarget: 0, setTotal: 0, total: 0,
   mx: 0, my: 0, tmx: 0, tmy: 0, camx: 0, camy: 0, gx: 0, gy: 0, mouseIn: false, activeAt: 0, openAcc: 0, fx: 0, fy: 0, lake: 0, openF: 1 };
 const PAL = PALETTES[0];
 const PL = { XW: 3.5, YH: 2.7, D: 4.4, Z0: -0.5, Z1: 0.9 };      // the rendered ground plate: how much ground it covers, how high its camera was, the heights its height map spans
@@ -423,7 +423,7 @@ precision highp int;
 uniform sampler2D uPane, uLead;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uR, uTime, uDay, uGDay, uFlare, uCw;
-uniform int uHover; uniform float uHovBand;
+uniform int uHover;
 uniform float uLit[15];
 uniform float uPortrait;
 uniform sampler2D uH;
@@ -434,7 +434,7 @@ uniform sampler2D uPl, uPlH;
 uniform float uLake, uOpenF;
 uniform sampler2D uHeat;                     // per pane: how hot its glass still is (r), molten glass welling into it (g), the lake swelling beneath it (b)
 out vec4 o;
-const float TAU = 6.28318530718, R0 = ${R0.toFixed(4)}, R1 = ${R1.toFixed(4)}, R2 = ${R2.toFixed(4)}, A0 = ${A0.toFixed(6)};
+const float TAU = 6.28318530718, R0 = ${R0.toFixed(4)}, R1 = ${R1.toFixed(4)}, A0 = ${A0.toFixed(6)};
 float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(h21(i), h21(i + vec2(1., 0.)), f.x), mix(h21(i + vec2(0., 1.)), h21(i + vec2(1., 1.)), f.x), f.y); }
@@ -602,7 +602,7 @@ void main(){
   int g = groupOf(q);
   float lit = uLit[g];
   vec2 dm = q - uMouse;
-  if (uHover >= 0) { if (g == uHover && g < 11) { float rq = length(q); if (g < 6) lit *= 1.18; else if (uHovBand > .5) { if (rq < R2) lit *= 1.5; } else if (rq > R2) lit *= 1.18; } else if (g >= 11 && uHover >= 11) lit *= 1. + .3 * exp(-dot(dm, dm) * 7.); }
+  if (uHover >= 0) { if (g == uHover && g < 11) lit *= 1.18; else if (g >= 11 && uHover >= 11) lit *= 1. + .3 * exp(-dot(dm, dm) * 7.); }
 
   // the glass itself: streaks of denser colour, a rippled surface, each pane set at its own slight tilt
   float ang = pid * TAU, ca = cos(ang), sa = sin(ang);
@@ -831,7 +831,7 @@ function initGL() {
     hProg = gl.createProgram(); gl.attachShader(hProg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(hProg, sh(gl.FRAGMENT_SHADER, FS.replace('#version 300 es', '#version 300 es\n#define BAKE'))); gl.linkProgram(hProg);
     if (!gl.getProgramParameter(hProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(hProg));
   } catch (e) { console.error('shader failed, using flat fallback:', e.message); gl = null; return; }
-  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uHovBand', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
   for (const n of ['uRes', 'uCenter', 'uR', 'uPortrait', 'uBake', 'uPack']) HU[n] = gl.getUniformLocation(hProg, n);
   hPack = !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) || /[?&]pack/.test(location.search);   // no float targets: pack the height into two bytes
   hTex = gl.createTexture(); hFbo = gl.createFramebuffer();
@@ -1143,7 +1143,7 @@ let drag = null;
 function playCard(k) {
   if (S.sel === k) { closeSection(); return; }
   const g = groups[1 + k]; if (!S.started || !(S.done || g.state === 'lit')) return;
-  openSection(k, ...polar((R1 + R2) / 2, (g.a0 + g.a1) / 2));
+  openSection(k, ...polar((R0 + R1) / 2, (g.a0 + g.a1) / 2));
 }
 const navBtns = SECTIONS.map((s, k) => {              // one card for each section, face down until its glass is lit
   const [h, sat, l] = HUES[PAL.petals[k]], b = document.createElement('button');
@@ -1153,8 +1153,8 @@ const navBtns = SECTIONS.map((s, k) => {              // one card for each secti
   handEl.appendChild(b);
   const live = () => !b.classList.contains('locked') && S.sel !== k;
   const letGo = () => { b.classList.remove('held'); for (const v of ['--dx', '--dyy', '--tilt']) b.style.removeProperty(v); };
-  b.addEventListener('pointerenter', () => { if (live() && !drag) { Snd.hover(); S.hover = groups[6 + k]; S.band = k; } });
-  b.addEventListener('pointerleave', () => { if (S.hover === groups[6 + k]) { S.hover = null; S.band = -1; } });
+  b.addEventListener('pointerenter', () => { if (live() && !drag) { Snd.hover(); S.hover = groups[1 + k]; } });
+  b.addEventListener('pointerleave', () => { if (S.hover === groups[1 + k]) S.hover = null; });
   b.addEventListener('pointerdown', e => { if (!live()) return; Snd.unlock(); drag = { k, x: e.clientX, y: e.clientY, moved: 0 }; b.setPointerCapture(e.pointerId); b.classList.add('held'); });
   b.addEventListener('pointermove', e => {
     if (!drag || drag.k !== k) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
@@ -1171,7 +1171,7 @@ const navBtns = SECTIONS.map((s, k) => {              // one card for each secti
 function syncNav() {
   navBtns.forEach((b, k) => {
     const g = groups[1 + k], locked = !(S.started && (S.done || g.state === 'lit')), was = b.classList.contains('locked');
-    b.classList.toggle('locked', locked); b.classList.toggle('sel', S.sel === k); b.classList.toggle('hot', S.band === k && S.sel < 0);
+    b.classList.toggle('locked', locked); b.classList.toggle('sel', S.sel === k); b.classList.toggle('hot', S.hover === g && S.sel < 0);
     if (was && !locked) { b.classList.remove('dealt'); void b.offsetWidth; b.classList.add('dealt'); }
   });
 }
@@ -1179,8 +1179,8 @@ function openSection(k, ox, oy) {
   const g = groups[1 + k];
   if (!S.started || !(S.done || g.state === 'lit') || S.sel === k) return;
   if (S.sel >= 0) closeSection(true);
-  const o = groups[6 + k]; S.sel = k; o.hold = true;        // the lettered band is what gives way, and it stays open while the card is up
-  shatter(o.panes.filter(p => Math.hypot(p.cx, p.cy) < R2), ox, oy);
+  S.sel = k; g.hold = true;
+  shatter(g.panes, ox, oy);
   const [h, s, l] = HUES[PAL.petals[k]], m = (g.a0 + g.a1) / 2;
   panel.style.setProperty('--tint', hsl(h, s, l));
   panel.dataset.side = Math.cos(m) > 0.2 ? 'left' : 'right';
@@ -1192,7 +1192,7 @@ function openSection(k, ox, oy) {
 }
 function closeSection(quiet) {
   if (S.sel < 0) return;
-  const g = groups[6 + S.sel]; g.hold = false; g.reglazeAt = T + 0.25; S.sel = -1;
+  const g = groups[1 + S.sel]; g.hold = false; g.reglazeAt = T + 0.25; S.sel = -1;
   clearTimeout(panelTimer); panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
   if (!quiet) Snd.ui();
   syncNav();
@@ -1486,7 +1486,7 @@ function drawSpots() {
     }
   }
   for (const s of SPOTS) if (s.kind === 'key') {                                // the numeral cut into each keystone wakes when its petal is whole
-    const k = keyPetal(s), g = groups[1 + k], [h, sa, l] = HUES[PAL.petals[k]], [x, y] = at(s), lit = clamp(g.lit, 0, 1) * (S.sel === k ? 0.35 : 1), hot = M.hov === s || S.band === k ? 1 : 0;
+    const k = keyPetal(s), g = groups[1 + k], [h, sa, l] = HUES[PAL.petals[k]], [x, y] = at(s), lit = clamp(g.lit, 0, 1) * (S.sel === k ? 0.35 : 1), hot = M.hov === s || S.hover === g ? 1 : 0;
     fx.save(); fx.translate(x, y); fx.rotate(Math.atan2(y - Y, x - X) + (y > Y ? -1 : 1) * Math.PI / 2);
     fx.font = `600 ${Math.round(R * 0.088)}px "Cormorant Garamond", Georgia, serif`; fx.textAlign = 'center'; fx.textBaseline = 'middle';
     fx.globalAlpha = 0.5 * (1 - lit); fx.fillStyle = 'rgb(26,15,7)'; fx.fillText(ROMAN[k], 0, 0);
@@ -1544,7 +1544,7 @@ function startBuild() {
 function finish(quiet) {
   S.done = true; S.dayTarget = 1; S.flare = 1; if (!quiet) Snd.finale(); M.built = T - M.t0; M.hour = 0;
   log('<b>glass</b> window complete', true);
-  hintEl.textContent = 'Strike a name on the glass, or play its card.';
+  hintEl.textContent = 'Play a card, or strike the glass.';
   setTimeout(() => { if (S.done && S.sel < 0) hintEl.classList.add('on'); }, 1600);
   syncNav();
 }
@@ -1702,7 +1702,7 @@ function render() {
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uCenter, L.cx * L.gs, L.cy * L.gs); gl.uniform2f(U.uMouse, S.mx, S.my);
   gl.uniform1f(U.uR, L.R * L.gs); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uDay, S.day); gl.uniform1f(U.uGDay, Math.max(S.day, 0.9 * M.dg)); gl.uniform1f(U.uFlare, S.flare); gl.uniform1f(U.uCw, L.cw * L.gs);
   const hov = S.hover && S.started && (S.done || S.hover.state === 'lit') ? S.hover.id : -1;
-  gl.uniform1i(U.uHover, hov); gl.uniform1f(U.uHovBand, S.band >= 0 ? 1 : 0);
+  gl.uniform1i(U.uHover, hov);
   for (let i = 0; i < 15; i++) litArr[i] = groups[i] ? groups[i].lit : 0;
   gl.uniform1fv(U.uLit, litArr); gl.uniform1f(U.uPortrait, L.portrait ? 1 : 0);
   gl.uniform1f(U.uLake, S.lake); gl.uniform1f(U.uOpenF, S.openF);
@@ -1809,26 +1809,23 @@ function groupAt(ux, uy) {
   if (r < R3) return groups[(r < R1 ? 1 : 6) + Math.floor((((Math.atan2(uy, ux) - A0) % TAU + TAU) % TAU) / (TAU / 5)) % 5];
   return null;
 }
-function bandAt(ux, uy) { const r = Math.hypot(ux, uy); return r >= R1 && r < R2 ? Math.floor((((Math.atan2(uy, ux) - A0) % TAU + TAU) % TAU) / (TAU / 5)) % 5 : -1; }   // which section's lettered band, if any
 const toUnit = e => [(e.clientX - L.cx) / L.R, (e.clientY - L.cy) / L.R];
 fxc.addEventListener('pointermove', e => {
   const [ux, uy] = toUnit(e); let g = groupAt(ux, uy); S.tmx = ux; S.tmy = uy; S.mouseIn = true;
   const sp = g ? null : spotAt(ux, uy);
   if (sp !== M.hov) { M.hov = sp; if (sp) Snd.hover(); }
-  let bk = bandAt(ux, uy);
-  if (sp && sp.kind === 'key') { bk = keyPetal(sp); g = groups[6 + bk]; }   // a keystone stands for the name beside it
+  if (sp && sp.kind === 'key') g = groups[1 + keyPetal(sp)];                 // a keystone stands for its petal
   const live = !!g && S.started && (S.done || g.state === 'lit');
   fxc.style.cursor = live || sp ? 'pointer' : 'default';
   scatter(ux, uy, e.timeStamp);
-  if (g !== S.hover || bk !== S.band) { S.hover = g; S.band = bk; if (live && !sp) Snd.hover(); syncNav(); }
+  if (g !== S.hover) { S.hover = g; if (live && !sp) Snd.hover(); syncNav(); }
 });
-fxc.addEventListener('pointerleave', () => { S.hover = null; S.band = -1; M.hov = null; S.mouseIn = false; lastPtr = null; syncNav(); });
+fxc.addEventListener('pointerleave', () => { S.hover = null; M.hov = null; S.mouseIn = false; lastPtr = null; syncNav(); });
 fxc.addEventListener('click', e => {
   Snd.unlock();
   if (!S.started) return;
   const [ux, uy] = toUnit(e), g = groupAt(ux, uy);
-  const bk = bandAt(ux, uy);
-  if (bk >= 0) { if (S.sel === bk) closeSection(); else openSection(bk, ux, uy); return; }   // the name is the way in; the coloured glass just breaks
+  if (g && g.kind === 'petal') { if (S.sel !== g.k) openSection(g.k, ux, uy); return; }
   const sp = g ? null : spotAt(ux, uy);
   if (sp) { touchSpot(sp, ux, uy); return; }
   if (S.sel >= 0) { closeSection(); return; }
@@ -1861,7 +1858,7 @@ addEventListener('resize', layout);
 
 function reset(autostart) {
   clearTimeout(panelTimer); panel.classList.remove('open'); hintEl.classList.remove('on');
-  Object.assign(S, { started: false, done: false, sel: -1, hover: null, band: -1, flare: 0, day: 0, dayTarget: 0 });
+  Object.assign(S, { started: false, done: false, sel: -1, hover: null, flare: 0, day: 0, dayTarget: 0 });
   queue = []; bodies = []; sparks = []; setting = []; openPanes = []; dust = []; weeds = []; resetSpots();
   flows = []; cooling = [];
   makeGroups(); fillRose(mulberry32(seed)); layout();
