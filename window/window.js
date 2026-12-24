@@ -28,7 +28,7 @@ const SECTIONS = [
     <p><a href="https://zenithcomarketing.com">zenithcomarketing.com</a></p>` },
   { label: 'Work', html: `<h2>Work</h2>
     <p>Software I built for myself, and websites I built for clients.</p>
-    <ul><li><strong>Power dialer</strong><span>Works through a lead list one call at a time, hangs up on voicemails, and connects me when a person says hello. Twilio, Node.js and SQLite, with more than 2,600 automated checks.</span></li>
+    <ul><li><a href="${SITE}/work/power-dialer/"><strong>Power dialer</strong><span>Works through a lead list one call at a time, hangs up on voicemails, and connects me when a person says hello. How it works, and what went wrong on the way.</span></a></li>
     <li><strong>Command Center</strong><span>The app I run Zenith Co.'s sales from: leads, replies, booked calls and the pipeline, on my phone.</span></li>
     <li><strong>This window</strong><span>309 panes of glass, drawn in WebGL over a desert rendered in Blender. Break it and it rebuilds itself.</span></li>
     <li><a href="https://atreesurgeons.net" rel="noopener"><strong>A Tree Surgeons Enterprise</strong><span>Tampa. My first client: a website, and a text back for every missed call.</span></a></li>

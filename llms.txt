@@ -9,6 +9,10 @@ The writing here is aimed at tree service company owners and at anyone looking u
 - [Zachary Spencer](https://zacharyspencer.dev/): Who Zachary Spencer is, how Zenith Co. works, the software and client websites he has built, and how to reach him.
 - [About Zachary Spencer](https://zacharyspencer.dev/about/): The longer version: how he went from building websites for three Florida tree companies to an ads service billed per shown estimate, the software he has built, what he studies, and how to contact him.
 
+## Work
+
+- [The power dialer I built for my own sales calls](https://zacharyspencer.dev/work/power-dialer/): How the dialer works, why it connects a caller the moment a call is answered, the bug that left four people hearing silence, how two callers are kept off the same lead, and the simulated phone network it is tested against.
+
 ## Writing
 
 - [Why I bill tree companies per shown estimate](https://zacharyspencer.dev/writing/why-i-bill-per-shown-estimate/): What a retainer, a shared lead site and a per-estimate fee each get paid for, what counts as a shown estimate and what does not bill, who pays the ad spend, and which companies the model is a poor fit for.

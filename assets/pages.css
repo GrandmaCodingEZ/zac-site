@@ -91,6 +91,31 @@ body>div.wrap h1{margin-bottom:8px}
 .note a{color:#ffdf8f;text-decoration-color:rgba(255,220,140,.45)}
 .note a:hover{color:#fff3da;text-decoration-color:currentColor}
 
+/* project pages: a scored line of facts, screenshots in a sandstone frame, and slabs for the diagram and code */
+.facts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:14px 22px;margin:0 0 8px;padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);box-shadow:inset 0 1px 0 var(--light),0 1px 0 var(--light)}
+.facts dt{color:var(--mute);font-size:14px;line-height:1.4}
+.facts dd{margin:2px 0 0;font-variant-numeric:lining-nums;font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.2;color:#26150a}
+.shot{margin:24px 0 28px}
+.shot img,.heard,.code{border-radius:13px;background:var(--stone);
+  box-shadow:inset 0 0 0 1px rgba(70,44,20,.55),inset 0 2px 0 rgba(255,246,225,.75),inset 0 -3px 3px rgba(80,50,22,.45),6px 14px 22px rgba(40,16,0,.4)}
+.shot img{display:block;width:100%;height:auto;padding:8px}
+.shot figcaption{margin-top:12px;color:var(--mute);font-size:14.5px;line-height:1.5}
+.heard{margin:24px 0 28px;padding:8px}
+.heard .row{padding:16px 20px 18px;background:var(--slab)}
+.heard .row:first-child{border-radius:7px 7px 0 0}
+.heard .row:last-child{border-radius:0 0 7px 7px;border-top:1px solid rgba(255,235,200,.14)}
+.heard h3{margin:0 0 9px;color:#fbefd6;text-shadow:none}
+.heard p{margin:10px 0 0;color:#e6d8ba;font-size:15px;line-height:1.5}
+.heard .bar{display:grid;grid-template-columns:84px 1fr 118px;gap:4px;font-size:15px;font-weight:500;line-height:1.3}
+.heard .bar.now{grid-template-columns:84px 1fr}
+.heard .bar span{display:flex;align-items:center;min-height:46px;padding:6px 12px;border-radius:5px;color:#fff}
+.heard .hi{background:#24479b}
+.heard .gap{background:repeating-linear-gradient(135deg,#6f1b22 0 9px,#621820 9px 18px)}
+.heard .on{background:#1d6846}
+.code{margin:22px 0 24px;padding:8px;overflow:hidden}
+.code code{display:block;overflow-x:auto;padding:18px 20px;border-radius:7px;background:var(--slab);color:#f3e4c4;font-size:14.5px;line-height:1.6}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+
 /* the foot of the page: a scored line, then the last of the bench going under the dunes */
 footer{margin-top:46px;padding-bottom:calc(456 * var(--u));color:var(--mute);font-size:14px;line-height:1.6}
 footer>.wrap::before,.wrap>footer::before{content:"";display:block;height:1px;margin-bottom:22px;background:var(--rule);box-shadow:0 1px 0 var(--light)}
@@ -103,6 +128,13 @@ footer .legal{margin-top:8px}
   .bio figure{max-width:190px}
   h2{font-size:27px}
   .posts a{font-size:24px}
+  .facts{grid-template-columns:1fr 1fr}
+  .facts dd{font-size:19px}
+  .heard .row{padding:14px 14px 16px}
+  .heard .bar{grid-template-columns:74px 1fr 66px;font-size:14px}
+  .heard .bar.now{grid-template-columns:74px 1fr}
+  .heard .bar span{padding:6px 9px}
+  .code code{padding:15px 14px;font-size:13px}
 }
 /* phones: the same plate cut to the bench alone, drawn at about half size */
 @media (max-width:440px){

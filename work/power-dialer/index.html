@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The power dialer I built for my own sales calls | Zachary Spencer</title>
+<meta name="description" content="How Zachary Spencer's power dialer works: what a person hears after hello, the bug that dropped four calls in two minutes, and a fake phone network to test it.">
+<link rel="canonical" href="https://zacharyspencer.dev/work/power-dialer/">
+<meta name="author" content="Zachary Spencer">
+<meta name="theme-color" content="#2a1a10">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zachary Spencer">
+<meta property="og:title" content="The power dialer I built for my own sales calls | Zachary Spencer">
+<meta property="og:description" content="How Zachary Spencer's power dialer works: what a person hears after hello, the bug that dropped four calls in two minutes, and a fake phone network to test it.">
+<meta property="og:url" content="https://zacharyspencer.dev/work/power-dialer/">
+<meta property="og:image" content="https://zacharyspencer.dev/assets/share-window.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A round stained glass window set in a ring of desert stone, beside the words Zachary Spencer, Founder, Zenith Co.">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:author" content="https://zacharyspencer.dev/about/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The power dialer I built for my own sales calls | Zachary Spencer">
+<meta name="twitter:description" content="How Zachary Spencer's power dialer works: what a person hears after hello, the bug that dropped four calls in two minutes, and a fake phone network to test it.">
+<meta name="twitter:image" content="https://zacharyspencer.dev/assets/share-window.jpg">
+<link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/favicon.png?v=2" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/pages.css?v=4">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "https://zacharyspencer.dev/work/power-dialer/#post",
+      "headline": "The power dialer I built for my own sales calls",
+      "description": "How Zachary Spencer's power dialer works: what a person hears after hello, the bug that dropped four calls in two minutes, and a fake phone network to test it.",
+      "url": "https://zacharyspencer.dev/work/power-dialer/",
+      "mainEntityOfPage": "https://zacharyspencer.dev/work/power-dialer/",
+      "datePublished": "2026-12-24",
+      "dateModified": "2026-12-24",
+      "inLanguage": "en-US",
+      "image": "https://zacharyspencer.dev/assets/share-window.jpg",
+      "author": {
+        "@type": "Person",
+        "@id": "https://zacharyspencer.dev/#person",
+        "name": "Zachary Spencer",
+        "url": "https://zacharyspencer.dev/about/"
+      },
+      "publisher": {
+        "@type": "Person",
+        "@id": "https://zacharyspencer.dev/#person",
+        "name": "Zachary Spencer",
+        "url": "https://zacharyspencer.dev/about/"
+      },
+      "isPartOf": {
+        "@id": "https://zacharyspencer.dev/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://zacharyspencer.dev/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "About",
+          "item": "https://zacharyspencer.dev/about/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Power dialer",
+          "item": "https://zacharyspencer.dev/work/power-dialer/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="wrap site-head">
+  <a class="name" href="/">Zachary Spencer <span>· Tampa, FL</span></a>
+  <nav aria-label="Site">
+    <a href="/about/">About</a>
+    <a href="/writing/">Writing</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</header>
+
+<main class="wrap">
+<article class="page">
+  <a class="back" href="/about/#built">← Things I've built</a>
+  <h1>The power dialer I built for my own sales calls</h1>
+  <p class="byline">By <a href="/about/" rel="author">Zachary Spencer</a> · <time datetime="2026-12-24">December 24, 2026</time></p>
+
+  <p class="lead">I call tree company owners to sell what Zenith Co. does. My dialer works through the list one call at a time, hangs up on voicemails, and puts me on the line in the browser when a person answers. I built it because I didn't want to pay for a worse version of it.</p>
+
+  <dl class="facts">
+    <div><dt>Built with</dt><dd>Node.js, SQLite, Twilio</dd></div>
+    <div><dt>Started</dt><dd>August 2026</dd></div>
+    <div><dt>Automated checks</dt><dd>More than 2,600</dd></div>
+    <div><dt>September phone bill</dt><dd>$11.27</dd></div>
+  </dl>
+
+  <h2>What it does</h2>
+  <p>I load a list and press Start. If nobody picks up, or a machine does, the dialer logs the call and moves to the next one. When a person answers, the browser is my phone.</p>
+
+  <figure class="shot">
+    <picture>
+      <source media="(max-width: 640px)" srcset="on-a-call-phone.webp" width="760" height="1163">
+      <img src="on-a-call.webp" width="1600" height="939" alt="The dial screen during a call. The person's name, a timer, and Mute and End buttons are on the left, and the queue of businesses to call next is on the right." decoding="async">
+    </picture>
+    <figcaption>The dial screen on a call. Every name and number in these screenshots is made up.</figcaption>
+  </figure>
+
+  <p>After we hang up I press one key for how far the call got, and the next call waits until I do. That way every conversation is logged, and I can see which part of the call I'm losing people in.</p>
+
+  <figure class="shot">
+    <picture>
+      <source media="(max-width: 640px)" srcset="log-the-call-phone.webp" width="748" height="688">
+      <img src="log-the-call.webp" width="1340" height="528" alt="The panel after a call, asking how far it got: pickup, pass-through, pitch, booked, or not a pickup." loading="lazy" decoding="async">
+    </picture>
+    <figcaption>One key per answer. The dialer waits for it.</figcaption>
+  </figure>
+
+  <p>Notes, callbacks, booked meetings, call stats and a do-not-call list are built in. A number on that list stays blocked even if the lead is deleted and imported again. By mid-October there were about 1,500 calls in the log.</p>
+
+  <h2>The hard part is what happens after hello</h2>
+  <p>When a call is answered, nothing says right away whether it was a person or a voicemail. Twilio, the service that places the calls, listens to the greeting and decides. That often takes three to six seconds.</p>
+  <p>My first version waited for that decision before it connected anyone, so a real person said hello and heard nothing back. On two calls, the person hung up a second after the caller came on the line.</p>
+
+  <div class="heard" role="group" aria-label="What a person heard after saying hello, before and after the change">
+    <div class="row">
+      <h3>Before</h3>
+      <div class="bar"><span class="hi">“Hello?”</span><span class="gap">3 to 6 seconds of silence</span><span class="on">Caller</span></div>
+    </div>
+    <div class="row">
+      <h3>Now</h3>
+      <div class="bar now"><span class="hi">“Hello?”</span><span class="on">Caller, in about a second</span></div>
+      <p>Detection keeps listening underneath and hangs up on machines.</p>
+    </div>
+  </div>
+
+  <p>Now the dialer connects the call the moment it is answered and lets the detection run underneath. If it turns out to be a machine, the dialer ends the call. The price is that I hear the start of some voicemail greetings, which is better than making a person wait.</p>
+
+  <h2>Four people picked up and heard nothing</h2>
+  <p>One day in September, four people answered within two minutes, heard silence, and were logged as failed connections. The dial screen said Ready the whole time.</p>
+  <p>The caller was signed in on a computer and a phone. Both were registered under one name, and the calls went to the phone, which was asleep with its screen off.</p>
+  <p>It took three changes to close the gap:</p>
+  <ul>
+    <li>Every browser tab has its own name. An answered call rings all of them, and the first to pick up gets it.</li>
+    <li>Each tab checks in with the server every 25 seconds. A closed laptop never gets to say it is leaving, so the server treats a tab it hasn't heard from for three minutes as gone.</li>
+    <li>With no tab listening, the server won't place a call. It pauses and says why on the screen.</li>
+  </ul>
+
+  <h2>Two people can press Start at the same time</h2>
+  <p>If two callers share a list, reading the next lead and then marking it as taken is a race. Both can read the same one and both can call it. So the dialer marks it in one statement that only works if nobody else has. Shortened a little, it is this:</p>
+
+  <pre class="code" tabindex="0" aria-label="SQL that claims a lead"><code>UPDATE leads
+   SET status = 'dialing', assigned_to = :me
+ WHERE id = :lead
+   AND status = 'pending'
+   AND do_not_call = 0
+   AND NOT EXISTS (SELECT 1 FROM dnc_numbers n
+                    WHERE n.phone = leads.phone)</code></pre>
+
+  <p>SQLite lets one writer in at a time, so one caller changes the row and the other goes back for the next lead. It checks the do-not-call list again here too, because someone may have been added a moment ago. One test sets four copies of the server on the same database and tries to make them collide. Take out the <code>status</code> line and it fails.</p>
+
+  <h2>Testing it without calling anyone</h2>
+  <p>I can't test a dialer on strangers, so the tests run against a stand-in for the phone company. It answers, hangs up, goes to voicemail, loses messages, and delivers them twice or out of order.</p>
+  <p>Several simulated callers work a list against it while a separate referee checks every call they try to place. Is it within calling hours where the lead is? Has the number had three calls in the last 24 hours? Is it on the do-not-call list? Is it already on another call?</p>
+  <p>The schedules are random but start from a seed, so any failure can be replayed exactly. The last full run played 1,600 of them, about 55,000 simulated calls. An earlier one found a call the carrier refused at 7:59 p.m. that would have been tried again just after the 8 p.m. cutoff. I fixed it and kept the schedule as a test.</p>
+  <p>The full suite of more than 2,600 checks runs on GitHub before a code change is merged, and it blocks any connection that leaves the machine.</p>
+
+  <h2>What I kept small on purpose</h2>
+  <p>It is one server and one database file. The front end is plain JavaScript with no framework and no build step. One team doesn't need more than that.</p>
+  <p>It also places one call at a time for each caller. Some dialers ring several numbers at once and connect whoever answers first, and everyone else who picks up gets silence.</p>
+
+  <section class="related">
+    <h2>Related</h2>
+    <ul>
+      <li><a href="/about/#built">Other things I've built</a></li>
+      <li><a href="/">The stained glass window on the front of this site</a></li>
+      <li><a href="/writing/why-i-bill-per-shown-estimate/">Why I bill tree companies per shown estimate</a></li>
+    </ul>
+  </section>
+
+  <div class="note">
+    <p><strong>The code is in a private repository.</strong> If you'd like to see the dialer running, <a href="https://www.linkedin.com/in/zachary-spencer-usf/">message me on LinkedIn</a>.</p>
+  </div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Zachary Spencer · Founder, <a href="https://zenithcomarketing.com">Zenith Co.</a> · Tampa, FL · <a href="mailto:zacharyspenceremail@gmail.com">zacharyspenceremail@gmail.com</a></div>
+    <div class="legal"><a href="/about/">About</a> · <a href="/writing/">Writing</a> · <a href="https://www.linkedin.com/in/zachary-spencer-usf/" rel="me">LinkedIn</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></div>
+    <div class="legal">© 2026 Zachary Spencer</div>
+  </div>
+</footer>
+</body>
+</html>
