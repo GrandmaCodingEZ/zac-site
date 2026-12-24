@@ -353,6 +353,10 @@ const L = { W: 0, H: 0, dpr: 1, gs: 1, cx: 0, cy: 0, R: 1, x0: 0, x1: 0, y0: 0, 
 const S = { started: false, done: false, sel: -1, hover: null, flare: 0, shake: 0, day: 0, dayTarget: 0, setTotal: 0, total: 0,
   mx: 0, my: 0, tmx: 0, tmy: 0, camx: 0, camy: 0, gx: 0, gy: 0, mouseIn: false, activeAt: 0, openAcc: 0, fx: 0, fy: 0, lake: 0, openF: 1 };
 const PAL = PALETTES[0];
+/* The desert is wider and taller than an upright screen, and half of what can be touched in it lies past the edges. There the scene is
+   dragged about with a finger. x and y are how far it has been moved, in pixels; the pictures of the glass stay where they are and the
+   shader slides them. */
+const look = { x: 0, y: 0, vx: 0, vy: 0, x0: 0, x1: 0, y0: 0, y1: 0, id: null, on: false, home: false, seen: false, nudge: 0, up: -1e9 };
 const PL = { XW: 3.5, YH: 2.7, D: 4.4, Z0: -0.5, Z1: 0.9 };      // the rendered ground plate: how much ground it covers, how high its camera was, the heights its height map spans
 const plate = { on: false, w: 0, tex: null, htex: null, hm: null, hw: 0, hh: 0 };
 const HM = 1.3, CAMD = 3.4, ZMIN = -0.1, ZMAX = 0.64;      // the height map: its margin round the screen, how high the eye is, the lowest and highest ground
@@ -435,7 +439,7 @@ uniform int uHover; uniform float uWind;
 uniform float uLit[15];
 uniform float uPortrait;
 uniform sampler2D uH;
-uniform vec2 uCam, uBake, uJoltD;
+uniform vec2 uCam, uBake, uJoltD, uPan;        // uPan: how far the visitor has dragged the scene, in pixels
 uniform vec4 uJolt;
 uniform float uHe, uPack, uPlate, uPlRes;
 uniform sampler2D uPl, uPlH;
@@ -601,10 +605,12 @@ void main(){
   return;
 #endif
   vec2 pix = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 qv = (pix - uCenter) / uR; pix -= uPan;                                  // qv stays with the screen, everything else with the ground
   vec2 uv = pix / uRes, q = (pix - uCenter) / uR;
-  vec4 pane = texture(uPane, uv);
+  vec2 past = max(abs(uv - .5) - .5, 0.) * uRes / uR; float near = exp(-dot(past, past) * 5.);      // the pictures of the glass end where the undragged screen ends; past that its light fades out
+  vec4 pane = texture(uPane, uv) * near;
   float present = smoothstep(.3, .7, pane.a);
-  vec3 ht = texture(uHeat, uv).rgb, hb = textureLod(uHeat, uv, 3.5).rgb;
+  vec3 ht = texture(uHeat, uv).rgb * near, hb = textureLod(uHeat, uv, 3.5).rgb * near;
   vec3 alb = pow(pane.rgb, vec3(2.2));
   float pid = h21(pane.rg * 37.7 + pane.b * 91.3), pid2 = h21(pane.br * 53.1 + pane.g * 17.9);   // one random pair per pane
   int g = groupOf(q);
@@ -680,7 +686,7 @@ void main(){
   col = mix(col, leadCol, smoothstep(.35, .7, lead));
 
   // halation: bright glass and open sky bleed into their surroundings
-  vec4 b1 = textureLod(uPane, uv, 3.5), b2 = textureLod(uPane, uv, 5.5), b3 = textureLod(uPane, uv, 7.5);
+  vec4 b1 = textureLod(uPane, uv, 3.5) * near, b2 = textureLod(uPane, uv, 5.5) * near, b3 = textureLod(uPane, uv, 7.5) * near;
   vec3 glow = pow(b1.rgb * .45 + b2.rgb * .35 + b3.rgb * .2, vec3(2.2));
   float bgL = dot(bg, vec3(.3, .5, .2));
   col += glow * bgL * (.3 + .7 * lit) * (.2 + uFlare * 1.1);
@@ -704,7 +710,7 @@ void main(){
       vec3 pl = pow(textureLod(uPl, plUV(w), max(0., log2(uPlRes / (2. * PLX.x) / uR))).rgb, vec3(2.2));
       float lo = max(dot(pl, vec3(.2126, .7152, .0722)), 1e-4), li = 8. * (lo - 1. + sqrt((1. - lo) * (1. - lo) + lo * .25));   // undo in advance the roll-off applied at the end
       pl *= li / lo;
-      vec4 s1 = textureLod(uPane, uv, 5.), s2 = textureLod(uPane, uv, 7.);
+      vec4 s1 = textureLod(uPane, uv, 5.) * near, s2 = textureLod(uPane, uv, 7.) * near;
       vec3 spill = pow(s1.rgb * .6 + s2.rgb * .8, vec3(2.)) * (.2 + uDay * .5) * 2.;
       float cshade = mix(.86, 1., smoothstep(.35, .62, fbm3(qs * .35 + vec2(uTime * .012, uTime * .006))));       // cloud shadows drifting over
       pl = mix(vec3(dot(pl, vec3(.2126, .7152, .0722))), pl, 1.18); pl = pow(max(pl, 0.), vec3(1.06)) * 1.3;      // a little more colour and bite than the render came with
@@ -798,7 +804,7 @@ void main(){
     float ao = 1.;
     if (uPack < .5) { vec2 hu = hUV(q); ao = clamp(1. + 6. * (zh - textureLod(uH, hu, 3.5).r), .5, 1.1) * clamp(1. + 1.1 * (zh - textureLod(uH, hu, 6.).r), .72, 1.08); }
     float cshade = mix(.84, 1., smoothstep(.35, .62, fbm3(qs * .35 + vec2(uTime * .012, uTime * .006))));         // cloud shadows drifting over
-    vec4 s1 = textureLod(uPane, uv, 5.), s2 = textureLod(uPane, uv, 7.);
+    vec4 s1 = textureLod(uPane, uv, 5.) * near, s2 = textureLod(uPane, uv, 7.) * near;
     vec3 spill = pow(s1.rgb * .6 + s2.rgb * .8, vec3(2.)) * (.2 + uDay * .5) * 2.;
     vec3 gn = normalize(vec3(dn - hg, 1.));
     float ndl = max(dot(gn, SUN), 0.);
@@ -822,13 +828,13 @@ void main(){
     env = mix(env, hazeC, (smoothstep(.45, .85, hz) * .1 + .1 * smoothstep(.14, -.06, zh)) * (.4 + .6 * da) * (uPlate > .5 ? .35 : 1.));
     float shaft = fbm3(vec2(dot(qs, vec2(.737, -.676)) * 1.7 + uTime * .02, dot(qs, SD) * .22));
     env += sunC * vec3(1., .8, .55) * smoothstep(.5, .78, shaft) * .05;
-    float vg = smoothstep(1.3, 2.9, length(qs * vec2(.8, 1.)));                                                 // the edges fall away into warm dark
+    float vg = smoothstep(1.3, 2.9, length(qv * vec2(.8, 1.)));                                                 // the edges fall away into warm dark
     env *= mix(vec3(1.), vec3(.5, .4, .42), vg);
     col = mix(col, env, smoothstep(.992, 1.002, rr0));
   }
   col *= 1. + uFlare * .5;
   col *= 1. + uFlare * .5;
-  col *= mix(.7, 1., smoothstep(2.9, .5, length(q * vec2(.85, 1.))));
+  col *= mix(.7, 1., smoothstep(2.9, .5, length(qv * vec2(.85, 1.))));
   col = pow(tone(col), vec3(1. / 2.2));
   col += (h21(pix + fract(uTime) * 91.) - .5) * .014;
   o = vec4(col, 1.);
@@ -843,7 +849,7 @@ function initGL() {
     hProg = gl.createProgram(); gl.attachShader(hProg, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(hProg, sh(gl.FRAGMENT_SHADER, FS.replace('#version 300 es', '#version 300 es\n#define BAKE'))); gl.linkProgram(hProg);
     if (!gl.getProgramParameter(hProg, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(hProg));
   } catch (e) { console.error('shader failed, using flat fallback:', e.message); gl = null; return; }
-  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uWind', 'uLit', 'uPortrait', 'uH', 'uCam', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
+  for (const n of ['uPane', 'uLead', 'uRes', 'uCenter', 'uMouse', 'uR', 'uTime', 'uDay', 'uGDay', 'uFlare', 'uCw', 'uHover', 'uWind', 'uLit', 'uPortrait', 'uH', 'uCam', 'uPan', 'uHe', 'uPack', 'uPlate', 'uPlRes', 'uPl', 'uPlH', 'uLake', 'uOpenF', 'uHeat', 'uJolt', 'uJoltD']) U[n] = gl.getUniformLocation(prog, n);
   for (const n of ['uRes', 'uCenter', 'uR', 'uPortrait', 'uBake', 'uPack']) HU[n] = gl.getUniformLocation(hProg, n);
   hPack = !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')) || /[?&]pack/.test(location.search);   // no float targets: pack the height into two bytes
   hTex = gl.createTexture(); hFbo = gl.createFramebuffer();
@@ -1149,7 +1155,8 @@ function keepPace(dt) {
 function layout() {
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   Object.assign(L, { W, H, dpr }); L.gs = glassScale();
-  L.portrait = W < H;                              // the screen's shape decides, not its width; window.css (#stage) says the same
+  const upright = W < H; if (upright !== L.portrait) { look.x = look.y = look.vx = look.vy = 0; look.id = null; look.on = false; }
+  L.portrait = upright;                              // the screen's shape decides, not its width; window.css (#stage) says the same
   L.R = L.portrait ? Math.min(W * 0.42, H * 0.27) : Math.max(Math.min(W * 0.213, H * 0.345), Math.min(W * 0.144, H * 0.375));      // the last pair keeps the ground reaching both sides of a long low screen
   L.cx = W / 2; L.cy = H * (L.portrait ? 0.4 : 0.435);
   L.x0 = -L.cx / L.R; L.x1 = (W - L.cx) / L.R; L.y0 = -L.cy / L.R; L.y1 = (H - L.cy) / L.R;
@@ -1164,7 +1171,7 @@ function layout() {
     if (S.done) { g.state = 'lit'; g.lit = g.litTarget = 1; }
     else if (S.started) { g.state = 'building'; g.lit = g.litTarget = 0; for (const p of g.panes) p.queued = true; queue.push(...g.panes); }
   }
-  recount(); rebuildPanes(); rebuildLead();
+  recount(); rebuildPanes(); rebuildLead(); lookLimits();
 }
 
 /* ---------- hud ---------- */
@@ -1172,8 +1179,38 @@ const countEl = $('#count'), barEl = $('#progress i'), hintEl = $('#hint'), pane
 function log(msg, force) {                    // the build no longer prints a running log; this only keeps the time of the last event
   if (!force && T - lastLog < 0.26) return; lastLog = T; S.activeAt = T;
 }
+const lookEl = $('#look'), finger = matchMedia('(pointer:coarse)').matches; let lookTimer = 0;
+function lookLimits() {                          // far enough each way to bring everything that answers to a touch clear of the edges, the top bar and the cards, and never past the ground
+  look.x0 = look.x1 = look.y0 = look.y1 = 0; if (!plate.on) return;
+  let a = 9, b = -9, c = 9, d = -9; const { W, H, R, cx, cy } = L, hand = $('#hand').getBoundingClientRect(), free = L.portrait ? 0.3 * R : 0;
+  for (const s of SPOTS) { const k = 1 - s.z / PL.D, x = (L.portrait ? s.y : s.x) / k, y = (L.portrait ? s.x : s.y) / k, r = Math.max(s.r, 0.2); a = Math.min(a, x - r); b = Math.max(b, x + r); c = Math.min(c, y - r); d = Math.max(d, y + r); }
+  const gx = ((L.portrait ? PL.YH : PL.XW) - 0.08) * R, gy = ((L.portrait ? PL.XW : PL.YH) - 0.08) * R, far = (need, room) => clamp(Math.max(need, free), 0, Math.max(0, room));
+  look.x1 = far(14 - cx - a * R, gx - cx); look.x0 = -far(cx + b * R - W + 14, gx - W + cx);
+  look.y1 = far(66 - cy - c * R, gy - cy); look.y0 = -far(cy + d * R - (hand.height ? hand.top : H) + 12, gy - H + cy);
+}
+const lookRoom = () => look.x1 - look.x0 + look.y1 - look.y0;
+function lookHome() { look.vx = look.vy = look.nudge = 0; look.id = null; look.on = false; look.home = true; clearTimeout(lookTimer); lookEl.classList.remove('on'); }
+function lookHint(ms) {                          // says it once, with a small nudge of the scene to show it gives; the first drag puts it away for good
+  clearTimeout(lookTimer); if (look.seen) return;
+  lookTimer = setTimeout(() => { if (!S.done || S.sel >= 0 || look.seen || !(L.portrait || finger)) return; lookLimits(); if (lookRoom() < 60) return; lookEl.classList.add('on'); if (!reduced && look.y1 > 40) look.nudge = 1e-3; }, ms);
+}
+function lookStep(dt) {
+  if (look.on) { S.activeAt = T; return; }
+  if (look.home) {
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 6); look.x -= look.x * k; look.y -= look.y * k;
+    if (Math.abs(look.x) + Math.abs(look.y) < 0.4) { look.x = look.y = 0; look.home = false; } else S.activeAt = T;
+    return;
+  }
+  if (look.nudge) { look.nudge += dt / 1.3; if (look.nudge >= 1 || look.id !== null) look.nudge = 0; look.y = look.nudge ? 30 * Math.sin(Math.PI * look.nudge) ** 2 : look.id === null ? 0 : look.y; S.activeAt = T; return; }
+  const tx = clamp(look.x, look.x0, look.x1), ty = clamp(look.y, look.y0, look.y1), out = 1 - Math.exp(-dt * 12), slow = Math.exp(-dt * 4);
+  if (look.id !== null || (!look.vx && !look.vy && tx === look.x && ty === look.y)) return;
+  S.activeAt = T;                                 // let go: it glides on a little, and comes back if it was pulled past the end
+  look.x += look.vx * dt + (tx - look.x) * out; look.y += look.vy * dt + (ty - look.y) * out;
+  look.vx *= tx === look.x ? slow : slow * slow * slow; look.vy *= ty === look.y ? slow : slow * slow * slow;
+  if (Math.hypot(look.vx, look.vy) < 4) { look.vx = look.vy = 0; if (Math.abs(tx - look.x) < 0.3) look.x = tx; if (Math.abs(ty - look.y) < 0.3) look.y = ty; }
+}
 const id2 = n => String(n).padStart(2, '0');
-const pan = ux => clamp((L.cx + ux * L.R) / L.W * 2 - 1, -1, 1) * 0.8;
+const pan = ux => clamp((L.cx + look.x + ux * L.R) / L.W * 2 - 1, -1, 1) * 0.8;
 function hud() {
   countEl.textContent = `${S.setTotal} / ${S.total} panes · ${flows.length} filling`;
   barEl.style.width = (S.total ? S.setTotal / S.total * 100 : 0) + '%';
@@ -1229,7 +1266,7 @@ function openSection(k, ox, oy) {
   panel.style.setProperty('--tint', hsl(h, s, l));
   panel.dataset.side = Math.cos(m) > 0.2 ? 'left' : 'right';
   $('#panelBody').innerHTML = `<p class="eyebrow">Card ${ROMAN[k]} of V</p>` + SECTIONS[k].html;
-  hintEl.classList.remove('on');
+  hintEl.classList.remove('on'); lookHome();
   clearTimeout(panelTimer);
   panelTimer = setTimeout(() => { panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false'); $('#panel .pin').scrollTop = 0; Snd.open(PETAL_NOTES[k]); }, 430);
   syncNav();
@@ -1238,7 +1275,7 @@ function closeSection(quiet) {
   if (S.sel < 0) return;
   const g = groups[1 + S.sel]; g.hold = false; g.reglazeAt = T + 0.25; S.sel = -1;
   clearTimeout(panelTimer); panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true');
-  if (!quiet) Snd.ui();
+  if (!quiet) { Snd.ui(); lookHint(1500); }
   syncNav();
 }
 
@@ -1517,7 +1554,7 @@ function blob(x, y, r, rgb, a) {                 // a soft round light, added to
 }
 function drawSpots() {
   if (!plate.on || !S.started) return;
-  const { R } = L, X = L.cx, Y = L.cy, dk = 1 - clamp(S.day, 0, 1), at = (s, z) => { const [px, py] = spotPos(s, z); return [X + px * R, Y + py * R]; };
+  const { R } = L, X = L.cx + look.x, Y = L.cy + look.y, dk = 1 - clamp(S.day, 0, 1), at = (s, z) => { const [px, py] = spotPos(s, z); return [X + px * R, Y + py * R]; };
   fx.save();
   if (ST.ready && dk > 0.05 && M.mos) {                                         // after dark the lit glass of the floor mosaic keeps its own light: its picture is added back over the dimmed ground
     const k = pxu(), z = 0.05, sc = R / k / (1 - z / PL.D);
@@ -1588,7 +1625,7 @@ function finish(quiet) {
   S.done = true; S.dayTarget = 1; S.flare = 1; if (!quiet) Snd.finale(); M.built = T - M.t0; M.hour = 0;
   log('<b>glass</b> window complete', true);
   hintEl.textContent = 'Play a card, or strike the glass.';
-  setTimeout(() => { if (S.done && S.sel < 0) hintEl.classList.add('on'); }, 1600);
+  setTimeout(() => { if (S.done && S.sel < 0) hintEl.classList.add('on'); }, 1600); lookHint(1800);
   syncNav();
 }
 function splinter(poly, amax, out) {             // break a piece on down until every bit is small
@@ -1661,7 +1698,8 @@ function update(dt) {
   S.day += (S.dayTarget - S.day) * Math.min(1, dt * 0.9);
   if (S.started) S.lake = Math.min(1, S.lake + dt / 1.7); S.openF += (1 - S.setTotal / Math.max(1, S.total) - S.openF) * Math.min(1, dt * 2);   // the vault fills once, and stays full
   S.mx += (S.tmx - S.mx) * Math.min(1, dt * 1.5); S.my += (S.tmy - S.my) * Math.min(1, dt * 1.5);
-  S.camx = reduced ? 0 : clamp(S.mx, -1.8, 1.8) * 0.12; S.camy = reduced ? 0 : clamp(S.my, -1.8, 1.8) * 0.12;      // the eye leans a little towards the pointer, so the high ground shifts against the low
+  lookStep(dt);
+  S.camx = reduced ? 0 : clamp(S.mx, -1.8, 1.8) * 0.12 - clamp(look.x / L.R, -1.6, 1.6) * 0.1; S.camy = reduced ? 0 : clamp(S.my, -1.8, 1.8) * 0.12 - clamp(look.y / L.R, -1.6, 1.6) * 0.1;      // the eye leans a little towards the pointer, so the high ground shifts against the low
   [S.gx, S.gy] = unlift(S.tmx, S.tmy);
   let allLit = true;
   for (const g of groups) {
@@ -1730,7 +1768,7 @@ function update(dt) {
 let glLost = false;
 const leadThere = () => lctx.getImageData(Math.round((L.cx + R1 * L.R) * L.gs), Math.round(L.cy * L.gs), 1, 1).data[0] > 100;      // a point on the ring round the petals
 const checkLead = n => { if (gl && !glLost && n && !leadThere()) setTimeout(() => { rebuildLead(); checkLead(n - 1); }, 300); };
-glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; glc.style.visibility = 'hidden'; stage.classList.remove('on'); });
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; look.x = look.y = look.vx = look.vy = 0; glc.style.visibility = 'hidden'; stage.classList.remove('on'); });
 glc.addEventListener('webglcontextrestored', () => {
   glLost = false; heatTex = null; heatLive = true; initGL(); if (!gl) return;
   bakeHeights(); rebuildPanes(); rebuildLead(); checkLead(20);
@@ -1751,7 +1789,7 @@ function render() {
   gl.viewport(0, 0, glc.width, glc.height); gl.useProgram(prog);
   gl.uniform1i(U.uPane, 0); gl.uniform1i(U.uLead, 1); gl.uniform1i(U.uH, 2);
   { const j = M.jolt; gl.uniform4f(U.uJolt, j ? j.x : 0, j ? j.y : 0, j ? j.r : 1, j ? j.a * Math.exp(-j.t * 13) * Math.cos(j.t * 44) : 0); gl.uniform2f(U.uJoltD, j ? j.dx : 0, j ? j.dy : 0); }
-  gl.uniform2f(U.uCam, S.camx, S.camy); gl.uniform1f(U.uHe, hE); gl.uniform1f(U.uPack, hPack ? 1 : 0);
+  gl.uniform2f(U.uCam, S.camx, S.camy); gl.uniform2f(U.uPan, look.x * L.gs, look.y * L.gs); gl.uniform1f(U.uHe, hE); gl.uniform1f(U.uPack, hPack ? 1 : 0);
   gl.uniform1i(U.uPl, 3); gl.uniform1i(U.uPlH, 4); gl.uniform1f(U.uPlate, plate.on ? 1 : 0); gl.uniform1f(U.uPlRes, plate.w || 1);
   gl.uniform2f(U.uRes, glc.width, glc.height); gl.uniform2f(U.uCenter, L.cx * L.gs, L.cy * L.gs); gl.uniform2f(U.uMouse, S.mx, S.my);
   gl.uniform1f(U.uR, L.R * L.gs); gl.uniform1f(U.uTime, T); gl.uniform1f(U.uDay, S.day); gl.uniform1f(U.uGDay, Math.max(S.day, 0.9 * M.dg)); gl.uniform1f(U.uFlare, S.flare); gl.uniform1f(U.uCw, L.cw * L.gs);
@@ -1774,7 +1812,7 @@ function polyPath(c, poly, k, ox, oy, cx, cy, scale) {
   c.closePath();
 }
 function drawFx() {
-  const { W, H, R, dpr } = L, X = L.cx, Y = L.cy, day = S.day;
+  const { W, H, R, dpr } = L, X = L.cx + look.x, Y = L.cy + look.y, day = S.day;
   fx.setTransform(dpr, 0, 0, dpr, 0, 0); fx.clearRect(0, 0, W, H);
   fx.lineWidth = 0.7; fx.strokeStyle = 'rgba(255,255,255,.55)';
   for (const p of openPanes) for (const pc of p.pieces) if (pc.placed) {   // pieces already in place, waiting for the rest
@@ -1825,14 +1863,14 @@ function drawFx() {
     fx.globalAlpha = (1 - k) * (0.25 + 0.6 * day); fx.drawImage(sandPuff, X + px * R - sz, Y + py * R - sz, sz * 2, sz * 2);
   }
   if (!reduced) for (const m of motes) {                // big soft veils of dust blowing across, nearer than everything else
-    const span = L.x1 - L.x0 + 2, mx = L.x0 - 1 + (((m.x + T * m.v) % span) + span) % span, my = m.y + Math.sin(T * 0.3 + m.ph) * 0.15, mr = m.r * R;
-    fx.globalAlpha = m.a * (0.35 + 0.65 * day); fx.drawImage(sandPuff, X + mx * R - mr * 1.8, Y + my * R - mr, mr * 3.6, mr * 2);
+    const span = L.x1 - L.x0 + 2, mx = L.x0 - 1 + (((m.x + T * m.v + look.x / R) % span) + span) % span, my = m.y + Math.sin(T * 0.3 + m.ph) * 0.15, mr = m.r * R;
+    fx.globalAlpha = m.a * (0.35 + 0.65 * day); fx.drawImage(sandPuff, L.cx + mx * R - mr * 1.8, L.cy + my * R - mr, mr * 3.6, mr * 2);
   }
   fx.globalAlpha = 1;
   stage.style.transform = S.shake > 0.01 ? `translate(${((Math.random() - 0.5) * 9 * S.shake).toFixed(1)}px,${((Math.random() - 0.5) * 9 * S.shake).toFixed(1)}px)` : '';
 }
 // Nothing on the move but the wind: a phone then draws half as often, to spare its battery. A 120 Hz phone is held to 60 throughout.
-const calm = () => S.done && T - S.activeAt > 5 && !bodies.length && !flows.length && !sparks.length && !drag;
+const calm = () => S.done && T - S.activeAt > 5 && !bodies.length && !flows.length && !sparks.length && !drag && look.id === null;
 function frame(ts) {
   if (PHONE && ts - pace.at < (calm() ? 30 : 12)) { requestAnimationFrame(frame); return; }
   if (PHONE && !calm()) keepPace((ts - pace.at) / 1000); pace.at = ts;
@@ -1848,8 +1886,32 @@ function groupAt(ux, uy) {
   if (r < R3) return groups[(r < R1 ? 1 : 6) + Math.floor((((Math.atan2(uy, ux) - A0) % TAU + TAU) % TAU) / (TAU / 5)) % 5];
   return null;
 }
-const toUnit = e => [(e.clientX - L.cx) / L.R, (e.clientY - L.cy) / L.R];
+const toUnit = e => [(e.clientX - L.cx - look.x) / L.R, (e.clientY - L.cy - look.y) / L.R];
+fxc.addEventListener('pointerdown', e => {
+  if (look.id !== null) { look.id = null; look.on = false; return; }             // a second finger: a pinch, not a drag
+  if (!e.isPrimary || e.button || !S.done || S.sel >= 0 || !(L.portrait || e.pointerType !== 'mouse')) return;
+  lookLimits(); if (!lookRoom()) return;
+  Object.assign(look, { id: e.pointerId, on: false, home: false, vx: 0, vy: 0, px: e.clientX, py: e.clientY, ox: look.x, oy: look.y, t: e.timeStamp });
+});
+function lookMove(e) {
+  if (!look.on) {
+    if (Math.hypot(e.clientX - look.px, e.clientY - look.py) < 8) return false;
+    Object.assign(look, { on: true, seen: true, px: e.clientX, py: e.clientY, ox: look.x, oy: look.y, t: e.timeStamp }); lookEl.classList.remove('on'); clearTimeout(lookTimer);
+    if (fxc.setPointerCapture) try { fxc.setPointerCapture(e.pointerId); } catch (_) { /* the pointer has already gone */ }
+    S.hover = null; M.hov = null; lastPtr = null; fxc.style.cursor = 'grabbing'; syncNav(); return true;
+  }
+  const give = (v, lo, hi) => v < lo ? lo - (lo - v) * 0.3 : v > hi ? hi + (v - hi) * 0.3 : v, x = give(look.ox + e.clientX - look.px, look.x0, look.x1), y = give(look.oy + e.clientY - look.py, look.y0, look.y1);
+  const dt = Math.max(0.004, (e.timeStamp - look.t) / 1000); look.vx += (clamp((x - look.x) / dt, -2400, 2400) - look.vx) * 0.4; look.vy += (clamp((y - look.y) / dt, -2400, 2400) - look.vy) * 0.4;
+  look.x = x; look.y = y; look.t = e.timeStamp; return true;
+}
+function lookEnd(e) {
+  if (look.id !== e.pointerId) return; if (look.on) { look.up = e.timeStamp; fxc.style.cursor = 'default'; if (reduced || e.timeStamp - look.t > 90) look.vx = look.vy = 0; }
+  look.id = null; look.on = false;
+}
+fxc.addEventListener('pointerup', lookEnd); fxc.addEventListener('pointercancel', lookEnd);
+fxc.addEventListener('touchmove', e => { if (look.on && e.cancelable) e.preventDefault(); }, { passive: false });      // some browsers would pull the page down to reload it
 fxc.addEventListener('pointermove', e => {
+  if (look.id === e.pointerId && lookMove(e)) return;
   const [ux, uy] = toUnit(e); let g = groupAt(ux, uy); S.tmx = ux; S.tmy = uy; S.mouseIn = true;
   const sp = g ? null : spotAt(ux, uy);
   if (sp !== M.hov) { M.hov = sp; if (sp) Snd.hover(); }
@@ -1862,6 +1924,7 @@ fxc.addEventListener('pointermove', e => {
 fxc.addEventListener('pointerleave', () => { S.hover = null; M.hov = null; S.mouseIn = false; lastPtr = null; syncNav(); });
 fxc.addEventListener('click', e => {
   Snd.unlock();
+  if (e.timeStamp - look.up < 400) return;             // the end of a drag, not a tap
   if (e.timeStamp - cardUp < 400) return;              // the click a touch screen sends after a tap on a card: the card has left by then, so it lands on the sand and would close what the tap opened
   if (!S.started) return;
   const [ux, uy] = toUnit(e), g = groupAt(ux, uy);
@@ -1896,7 +1959,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSection(); });
 addEventListener('resize', () => { if (innerWidth !== L.W || innerHeight !== L.H) layout(); });
 
 function reset(autostart) {
-  clearTimeout(panelTimer); panel.classList.remove('open'); hintEl.classList.remove('on');
+  clearTimeout(panelTimer); panel.classList.remove('open'); hintEl.classList.remove('on'); lookHome();
   Object.assign(S, { started: false, done: false, sel: -1, hover: null, flare: 0, day: 0, dayTarget: 0 });
   queue = []; bodies = []; sparks = []; setting = []; openPanes = []; dust = []; resetSpots();
   flows = []; cooling = [];
@@ -1921,6 +1984,7 @@ window.__mock = {
   set: (n, k) => setState(n, k), chips: (...a) => chips(...a), draw: () => drawFx(),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
     lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, gs: +L.gs.toFixed(2), lead: !gl || leadThere(), pace: pace.stop ? 'settled' : 'watching', open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
-  spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
+  spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + look.x + x * L.R), y: Math.round(L.cy + look.y + y * L.R), r: Math.round(s.r * L.R) }; }),
+  look: () => ({ x: Math.round(look.x), y: Math.round(look.y), on: look.on, lim: [look.x0, look.x1, look.y0, look.y1].map(Math.round) }),
 };
 })();
