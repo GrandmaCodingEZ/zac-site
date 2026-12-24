@@ -348,7 +348,7 @@ function fracture(pts, rad) {                  // break one pane into a few irre
 const stage = $('#stage'), glc = $('#gl'), fxc = $('#fx'), fx = fxc.getContext('2d');
 const paneC = document.createElement('canvas'), pctx = paneC.getContext('2d', { willReadFrequently: true });
 const heatCv = document.createElement('canvas'), hctx = heatCv.getContext('2d'); let heatTex = null, heatLive = true;
-const leadC = document.createElement('canvas'), lctx = leadC.getContext('2d');
+const leadC = document.createElement('canvas'), lctx = leadC.getContext('2d', { willReadFrequently: true });      // kept in plain memory, so losing the graphics can't blank it
 const L = { W: 0, H: 0, dpr: 1, gs: 1, cx: 0, cy: 0, R: 1, x0: 0, x1: 0, y0: 0, y1: 0, cw: 4 };
 const S = { started: false, done: false, sel: -1, hover: null, flare: 0, shake: 0, day: 0, dayTarget: 0, setTotal: 0, total: 0,
   mx: 0, my: 0, tmx: 0, tmy: 0, camx: 0, camy: 0, gx: 0, gy: 0, mouseIn: false, activeAt: 0, openAcc: 0, fx: 0, fy: 0, lake: 0, openF: 1 };
@@ -427,6 +427,7 @@ void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)
 const FS = `#version 300 es
 precision highp float;
 precision highp int;
+precision highp sampler2D;                   // phones take the default, low precision, at its word
 uniform sampler2D uPane, uLead;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uR, uTime, uDay, uGDay, uFlare, uCw;
@@ -1148,9 +1149,9 @@ function keepPace(dt) {
 function layout() {
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
   Object.assign(L, { W, H, dpr }); L.gs = glassScale();
-  const wide = W >= 700;
-  L.R = wide ? Math.min(W * 0.213, H * 0.345) : Math.min(W * 0.42, H * 0.27); L.cx = W / 2; L.cy = wide ? H * 0.435 : H * 0.4;
-  L.portrait = W < H;
+  L.portrait = W < H;                              // the screen's shape decides, not its width; window.css (#stage) says the same
+  L.R = L.portrait ? Math.min(W * 0.42, H * 0.27) : Math.max(Math.min(W * 0.213, H * 0.345), Math.min(W * 0.144, H * 0.375));      // the last pair keeps the ground reaching both sides of a long low screen
+  L.cx = W / 2; L.cy = H * (L.portrait ? 0.4 : 0.435);
   L.x0 = -L.cx / L.R; L.x1 = (W - L.cx) / L.R; L.y0 = -L.cy / L.R; L.y1 = (H - L.cy) / L.R;
   L.cw = Math.max(3.6, L.R * 0.0105);
   glc.width = leadC.width = Math.round(W * L.gs); glc.height = leadC.height = Math.round(H * L.gs);
@@ -1727,10 +1728,12 @@ function update(dt) {
 /* A phone short of memory, or one that put the page away for a while, can take the graphics away and hand them back empty. The still of the
    ground covers for the glass meanwhile; then everything is sent over again, with whatever was broken still broken. */
 let glLost = false;
+const leadThere = () => lctx.getImageData(Math.round((L.cx + R1 * L.R) * L.gs), Math.round(L.cy * L.gs), 1, 1).data[0] > 100;      // a point on the ring round the petals
+const checkLead = n => { if (gl && !glLost && n && !leadThere()) setTimeout(() => { rebuildLead(); checkLead(n - 1); }, 300); };
 glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; glc.style.visibility = 'hidden'; stage.classList.remove('on'); });
 glc.addEventListener('webglcontextrestored', () => {
   glLost = false; heatTex = null; heatLive = true; initGL(); if (!gl) return;
-  bakeHeights(); rebuildPanes(); rebuildLead();
+  bakeHeights(); rebuildPanes(); rebuildLead(); checkLead(20);
   if (plate.on) {
     uploadPlate(plate.im, plate.hi);
     for (const n in ST.cur) if (ST.cur[n] && ST.box[n]) repaint(...ST.box[n]);
@@ -1760,7 +1763,7 @@ function render() {
   drawHeat(); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, heatTex); gl.activeTexture(gl.TEXTURE0); gl.uniform1i(U.uHeat, 5);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
-const sprite = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+const sprite = (stops) => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d', { willReadFrequently: true });
   const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return c; };
 const glow = sprite([[0, 'rgba(255,252,240,1)'], [0.16, 'rgba(255,236,190,.85)'], [0.5, 'rgba(255,205,125,.18)'], [1, 'rgba(255,190,100,0)']]);
 const sandPuff = sprite([[0, 'rgba(236,205,160,.55)'], [0.5, 'rgba(226,190,140,.22)'], [1, 'rgba(220,180,130,0)']]);
@@ -1917,7 +1920,7 @@ window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
   set: (n, k) => setState(n, k), chips: (...a) => chips(...a), draw: () => drawFx(),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
-    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, gs: +L.gs.toFixed(2), pace: pace.stop ? 'settled' : 'watching', open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
+    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, gs: +L.gs.toFixed(2), lead: !gl || leadThere(), pace: pace.stop ? 'settled' : 'watching', open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
 };
 })();
