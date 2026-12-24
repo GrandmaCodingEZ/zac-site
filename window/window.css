@@ -9,7 +9,7 @@
   --cw:clamp(92px,11.4vw,150px);          /* card width; everything on a card scales from it */
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;background:#2a1a10;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;background:#2a1a10;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 /* Until the ground picture has loaded, a small still of the same ground at night stands in for it, laid out exactly as the canvas lays out the plate
    (window.js layout(): the plate is 7 x 5.4 window radii, centred on the window; tall screens turn it on its side). The canvas fades in over it. */
 #stage{position:fixed;inset:0;will-change:transform;--vh:1vh;--R:min(21.3vw,calc(34.5 * var(--vh)));--cy:calc(43.5 * var(--vh));
@@ -20,7 +20,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#2a1a10;color:var(--in
 #gl{opacity:0;transition:opacity .9s ease}
 #stage.on #gl{opacity:1}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#fx{touch-action:manipulation}
+#fx{touch-action:pinch-zoom}                                          /* one finger sweeps the sand; two still zoom */
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 a{color:inherit}
 :focus-visible{outline:2px solid #ffe08a;outline-offset:3px;border-radius:6px}
@@ -41,7 +41,7 @@ a{color:inherit}
 #hand{position:fixed;left:50%;bottom:calc(var(--cw) * -.2);transform:translateX(-50%);display:flex;z-index:4;pointer-events:none;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
 #hand.away{transform:translate(-50%,120%)}
 .card{--i:0;--lift:0px;position:relative;width:var(--cw);height:calc(var(--cw) * 1.42);margin:0 calc(var(--cw) * -.07);pointer-events:auto;perspective:700px;touch-action:none;
-  transform-origin:50% 130%;transform:translate(var(--dx,0px),calc(var(--dyy,0px) + var(--i) * var(--i) * var(--cw) * .028 - var(--lift))) rotate(calc(var(--i) * 5.5deg + var(--tilt,0deg)));
+  transform-origin:50% 130%;transform:translate(var(--dx,0px),calc(var(--dyy,0px) + var(--i) * var(--i) * var(--cw) * .028 - var(--lift))) rotate(calc(var(--i) * var(--fan,5.5deg) + var(--tilt,0deg)));
   transition:transform .3s cubic-bezier(.2,.9,.3,1.35),opacity .3s,filter .3s;filter:drop-shadow(3px 8px 7px rgba(40,16,0,.5))}
 .card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,.8,.3,1.1)}
 .card .face,.card .back{position:absolute;inset:0;padding:5%;border-radius:calc(var(--cw) * .06);background:var(--stone);backface-visibility:hidden;-webkit-backface-visibility:hidden;
@@ -67,8 +67,10 @@ a{color:inherit}
   repeating-conic-gradient(from 0deg at 50% 50%,rgba(90,60,30,.16) 0 2deg,transparent 2deg 36deg),
   linear-gradient(160deg,#cdb58f,#a48761);box-shadow:inset 0 0 0 1px rgba(70,44,20,.5),inset 0 2px calc(var(--cw) * .07) rgba(70,44,20,.5)}
 .card .back b{font-family:var(--serif);font-size:calc(var(--cw) * .3);font-weight:600;color:#7a5a37;text-shadow:0 1px 0 rgba(255,246,225,.65),0 -1px 0 rgba(60,36,14,.5)}
-.card:not(.locked):hover,.card:not(.locked):focus-visible,.card.hot:not(.locked){--lift:calc(var(--cw) * .42);z-index:5;transform:translate(var(--dx,0px),calc(var(--dyy,0px) - var(--lift))) rotate(var(--tilt,0deg)) scale(1.2);
+.card:not(.locked):focus-visible,.card.hot:not(.locked){--lift:calc(var(--cw) * .42);z-index:5;transform:translate(var(--dx,0px),calc(var(--dyy,0px) - var(--lift))) rotate(var(--tilt,0deg)) scale(1.2);
   filter:drop-shadow(8px 22px 14px rgba(40,16,0,.5)) drop-shadow(0 0 12px var(--tint))}
+@media (hover:hover){.card:not(.locked):hover{--lift:calc(var(--cw) * .42);z-index:5;transform:translate(var(--dx,0px),calc(var(--dyy,0px) - var(--lift))) rotate(var(--tilt,0deg)) scale(1.2);
+  filter:drop-shadow(8px 22px 14px rgba(40,16,0,.5)) drop-shadow(0 0 12px var(--tint))}}      /* on a touch screen a hover would stick after the tap */
 .card.held{z-index:6;transition:filter .2s;cursor:grabbing;transform:translate(var(--dx,0px),calc(var(--dyy,0px) - var(--cw) * .42)) rotate(var(--tilt,0deg)) scale(1.24)!important}
 .card.sel{transform:translate(0,calc(var(--cw) * -2.6)) scale(.5)!important;opacity:0;pointer-events:none}
 .card.dealt{animation:deal .7s cubic-bezier(.2,.8,.3,1.2)}
@@ -97,7 +99,7 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(42px,6.4vw,84px);lin
 #panel[data-side=left]{left:max(16px,4vw)}
 #panel.open{transform:translateY(-50%);opacity:1;visibility:visible;animation:slam .5s cubic-bezier(.3,.9,.3,1)}
 @keyframes slam{0%{transform:translateY(-58%) scale(1.3) rotate(-5deg);opacity:0;box-shadow:0 90px 90px rgba(0,0,0,.4)}55%{transform:translateY(-50%) scale(.97) rotate(.6deg);opacity:1}75%{transform:translateY(-50%) scale(1.015)}100%{transform:translateY(-50%)}}
-#panel .pin{position:relative;max-height:min(74vh,600px);overflow:auto;scrollbar-width:thin;scrollbar-color:#a98c66 transparent;padding:36px 30px 22px;border-radius:8px;background:var(--slab);border-top:3px solid var(--tint);
+#panel .pin{position:relative;max-height:min(74vh,600px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#a98c66 transparent;padding:36px 30px 22px;border-radius:8px;background:var(--slab);border-top:3px solid var(--tint);
   box-shadow:inset 0 0 0 1px rgba(40,22,8,.8),inset 0 3px 22px rgba(0,0,0,.55)}
 #close{position:absolute;top:14px;right:16px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 #close:hover{color:var(--ink)}
@@ -128,19 +130,66 @@ h1{font-family:var(--serif);font-weight:600;font-size:clamp(42px,6.4vw,84px);lin
 #progress{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:5;pointer-events:none}
 #progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,rgba(255,236,200,0),#fff0cf);transition:width .3s,opacity 1.2s}
 
+/* Anything smaller than a laptop, or worked with a finger. The text on a card would be too small to read here, so a card is its glass and
+   its name, all of it on the screen; every button answers to a finger-sized area, wider than it looks where it has to be. */
+@media (max-width:1024px),(max-height:500px),(pointer:coarse){
+  :root{--sb:env(safe-area-inset-bottom,0px)}
+  .tools .pill{position:relative}
+  .tools .pill::after{content:"";position:absolute;inset:-6px -4px}
+  #hand{bottom:calc(14px + var(--sb))}
+  .card{--fan:3deg;height:var(--cw);margin:0 3px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .card .art{height:auto;flex:1}
+  .card .name{margin-top:0;padding:6% 0 9%;font-size:max(12.5px,calc(var(--cw) * .185));letter-spacing:-.005em}
+  .card .txt,.card .num{display:none}
+  .card.locked{--lift:calc(var(--cw) * -.12)}
+  .card.sel{transform:translate(0,calc(var(--cw) * -2)) scale(.5)!important}
+  #gate .quiet{margin-top:10px;padding:14px 16px;font-size:14px}
+  #close{top:0;right:0;padding:17px 18px;font-size:12px;letter-spacing:.14em}
+  #panelBody p a{padding:9px 0}
+  #panelBody li a{display:block}
+}
+/* phones, upright and on their side */
+@media (max-width:699px),(max-height:500px){
+  :root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+  .top{padding:max(10px,env(safe-area-inset-top,0px)) calc(12px + var(--sr)) 10px calc(14px + var(--sl));align-items:center}
+  .brand{font-size:clamp(18px,5.4vw,21px)}
+  .brand span{display:none}
+  .tools{gap:8px}
+  .tools .pill{font-size:15px;padding:9px 12px 11px}
+  #hand{bottom:calc(8px + var(--sb))}
+  .card{margin:0 -.55vw}
+  #gate{padding:24px calc(20px + var(--sr)) 24px calc(20px + var(--sl))}
+  #gate .eyebrow{font-size:12px}
+  #gate h1{font-size:min(44px,12vw)}
+  #panel .pin{padding:26px 20px 20px}
+  #panelBody .eyebrow{font-size:12px;letter-spacing:.18em}
+  #panelBody h2{font-size:34px;margin-bottom:14px}
+  #panelBody p{font-size:16px;line-height:1.6}
+  #panelBody li strong{font-size:21px}
+  #panelBody li span{font-size:14.5px}
+  #panel .fine,#panel .foot{font-size:13px}
+}
+/* upright: the card in play comes up from the bottom edge, under the thumb */
 @media (max-width:699px){
   :root{--cw:19.5vw}
-  .top{padding:12px 12px}
-  .brand{font-size:21px}
-  .brand span{display:none}
-  .tools{gap:6px}
-  .tools .pill{font-size:14px;padding:6px 11px 8px}
   #count{right:auto;left:50%;top:auto;bottom:calc(var(--cw) * 1.3);transform:translateX(-50%);white-space:nowrap}
-  .card{margin:0 -1vw}
-  #panel,#panel[data-side=left],#panel[data-side=right]{top:auto;left:8px;right:8px;bottom:8px;width:auto;padding:8px;transform:translateY(40px) scale(1.1)}
+  #panel,#panel[data-side=left],#panel[data-side=right]{top:auto;left:8px;right:8px;bottom:calc(8px + var(--sb));width:auto;padding:8px;transform:translateY(40px) scale(1.1)}
   #panel.open{transform:none;animation:slamM .45s cubic-bezier(.3,.9,.3,1)}
-  #panel .pin{max-height:56vh;padding:30px 20px 18px}
-  #panelBody h2{font-size:34px}
+  #panel .pin{max-height:58vh;max-height:58dvh}
+}
+/* on its side: a low, wide screen. The hand stays small under the window, and the card in play uses the full height beside it */
+@media (min-width:700px) and (max-height:500px){
+  :root{--cw:clamp(64px,21vh,84px)}
+  .card{margin:0 2px}
+  #gate .eyebrow{margin-bottom:8px}
+  #gate h1{margin-bottom:8px}
+  #gate .tag{margin-bottom:16px;font-size:15px}
+  #gate{padding-top:12px;padding-bottom:calc(var(--cw) + 14px + var(--sb))}
+  #gate .quiet{display:inline-block;margin:0 0 0 8px}       /* beside the button, clear of the hand */
+  #panel{top:50%;width:min(420px,48vw);padding:7px}
+  #panel[data-side=left]{left:calc(10px + var(--sl))}
+  #panel[data-side=right]{right:calc(10px + var(--sr))}
+  #panel .pin{max-height:calc(100vh - 34px);max-height:calc(100dvh - 34px)}
 }
 @keyframes slamM{0%{transform:translateY(-30px) scale(1.15) rotate(-3deg);opacity:0}60%{transform:scale(.98);opacity:1}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

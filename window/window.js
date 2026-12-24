@@ -10,10 +10,11 @@ const BASE = ((document.currentScript && document.currentScript.src) || '').repl
 const VQ = (((document.currentScript && document.currentScript.src) || '').match(/\?.*$/) || [''])[0];   // the pictures carry the script's own version, so a new ground never meets an old script   // the plate images sit beside this script, wherever the page is
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHONE = Math.min(screen.width, screen.height) < 600;
 
 /* ---------- content ---------- */
 const SITE = 'https://zacharyspencer.dev';
-const LIVE = !!document.getElementById('plain');   // on the real site the page also carries the plain version, the chat and the legal links
+const LIVE = !!document.getElementById('plain');   // on the real site the page also carries the plain version and the legal links
 const SECTIONS = [
   { label: 'About', html: `<h2>About</h2>
     <p>I'm Zac. I study accountancy at the University of South Florida and run Zenith Co., an agency for Florida tree companies, from Tampa.</p>
@@ -894,6 +895,12 @@ function bakeHeights() {
 // The canvas stays hidden until the plate is in (a still of the ground stands behind it, see #stage in window.css), so the page never shows an empty screen.
 const showStage = () => stage.classList.add('on');
 setTimeout(showStage, 9000);                    // whatever happens to the pictures, the canvas is shown in the end
+function uploadPlate(im, hi) {
+  gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, plate.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hi);
+  gl.activeTexture(gl.TEXTURE0);
+}
 function loadPlate() {
   if (!gl || /[?&]noplate/.test(location.search)) { showStage(); return; }
   const im = new Image(), hi = new Image(); let n = 0;
@@ -904,15 +911,13 @@ function loadPlate() {
       const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(hi, 0, 0, c.width, c.height);
       const d = x.getImageData(0, 0, c.width, c.height).data; plate.hm = new Float32Array(c.width * c.height); plate.hw = c.width; plate.hh = c.height;
       for (let i = 0; i < plate.hm.length; i++) plate.hm[i] = d[i * 4] / 255 * (PL.Z1 - PL.Z0) + PL.Z0;
-      gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, plate.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-      gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, plate.htex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hi);
-      gl.activeTexture(gl.TEXTURE0);
-      plate.w = im.naturalWidth; plate.im = im; plate.hi = hi; plate.hx = x; plate.on = true; loadStates();
+      uploadPlate(im, hi);
+      plate.w = im.naturalWidth; plate.im = im; plate.hi = hi; plate.hx = x; plate.on = true; if (!PHONE || S.started) loadStates();      // a phone fetches the breakable pieces once the visitor is in (startBuild)
     } catch (e) { console.warn('ground plate not used:', e.message); gl.activeTexture(gl.TEXTURE0); }
     requestAnimationFrame(() => requestAnimationFrame(showStage));      // once a frame with the plate in it has been drawn
   };
-  im.onload = hi.onload = done; im.onerror = hi.onerror = showStage; im.src = BASE + 'plate.jpg' + VQ; hi.src = BASE + 'height.png' + VQ;
+  im.onload = hi.onload = done; im.onerror = hi.onerror = showStage;
+  im.src = BASE + (PHONE ? 'plate-m.webp' : 'plate.jpg') + VQ; hi.src = BASE + 'height.png' + VQ;      // a phone gets the same picture at the same size, a third of the weight
 }
 loadPlate();
 // Pieces of the ground that change (a jar broken, a lid slid aside) were each rendered in every state they can be in. Setting a state
@@ -920,7 +925,9 @@ loadPlate();
 const SPR_LIFT = 0.22;                           // a flying piece is drawn a little brighter than its picture, as the ground shader does to the plate
 const ST = { ready: false, cur: {}, box: {}, im: null, hi: null, c: null, hc: null, t: null, sp: null, rubble: [], alpha: {} };
 const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+let statesAsked = false;
 function loadStates() {
+  if (statesAsked || !plate.on) return; statesAsked = true;
   if (typeof STATES === 'undefined' || STATES.w !== plate.w) return;
   const ims = ['states.webp', 'states_h.png'].map(f => { const i = new Image(); i.src = BASE + f + VQ; return i; }); let n = 0;
   const done = () => {
@@ -1120,9 +1127,27 @@ function rebuildLead() {                        // red = came, green = paint
   gl.bindTexture(gl.TEXTURE_2D, leadTex);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, leadC); gl.generateMipmap(gl.TEXTURE_2D);
 }
+/* A phone that can't draw the glass smoothly gets it in fewer pixels, a step at a time. If a step doesn't help and the pace is about
+   30 frames a second, that is low power mode holding the browser back, not the glass: the step is taken back and the matter is closed. */
+const pace = { q: 1, n: 0, sum: 0, was: 0, stop: !PHONE, at: 0 };
+const glassScale = () => clamp(Math.min(L.dpr, Math.sqrt(3.2e6 / (L.W * L.H))), 0.75, 2) * pace.q;
+function regrade(q) {
+  pace.q = q; L.gs = glassScale();
+  glc.width = leadC.width = Math.round(L.W * L.gs); glc.height = leadC.height = Math.round(L.H * L.gs); rebuildLead();
+}
+function keepPace(dt) {
+  if (pace.stop || !gl || gl.isContextLost() || !S.started || !plate.on || dt > 1) return;      // a gap that long is a phone that was put away
+  if (++pace.n <= 10) return;                       // the first frames after a change are not typical
+  pace.sum += Math.min(dt, 0.25); if (pace.n < 55 && pace.sum < 1.5) return;
+  const avg = pace.sum / (pace.n - 10); pace.n = pace.sum = 0;
+  if (pace.was && avg > pace.was * 0.9 && avg < 0.04) { pace.stop = true; regrade(pace.q / 0.8); return; }
+  pace.was = 0; if (avg < 0.025) return;
+  if (pace.q < 0.6) { pace.stop = true; return; }
+  pace.was = avg; regrade(pace.q * 0.8);
+}
 function layout() {
   const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
-  Object.assign(L, { W, H, dpr, gs: clamp(Math.min(dpr, Math.sqrt(3.2e6 / (W * H))), 0.75, 2) });
+  Object.assign(L, { W, H, dpr }); L.gs = glassScale();
   const wide = W >= 700;
   L.R = wide ? Math.min(W * 0.213, H * 0.345) : Math.min(W * 0.42, H * 0.27); L.cx = W / 2; L.cy = wide ? H * 0.435 : H * 0.4;
   L.portrait = W < H;
@@ -1157,7 +1182,7 @@ function hud() {
 }
 const TEASE = ['Student, founder, and builder of my own tools.', 'Ads for Florida tree companies, billed per shown estimate.', 'Software I built for myself, and websites for clients.', 'Notes from building for tree companies.', 'LinkedIn or email. Both come straight to me.'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'], handEl = $('#hand');
-let drag = null;
+let drag = null, cardUp = -1e9;                 // cardUp: when a finger or the mouse last let go of a card
 function playCard(k) {
   if (S.sel === k) { closeSection(); return; }
   const g = groups[1 + k]; if (!S.started || !(S.done || g.state === 'lit')) return;
@@ -1179,7 +1204,7 @@ const navBtns = SECTIONS.map((s, k) => {              // one card for each secti
     b.style.setProperty('--dx', dx + 'px'); b.style.setProperty('--dyy', dy + 'px'); b.style.setProperty('--tilt', clamp((e.movementX || 0) * 1.4, -16, 16) + 'deg');
   });
   b.addEventListener('pointerup', e => {              // a tap plays the card; so does carrying it up onto the board
-    if (!drag || drag.k !== k) return; const d = drag; drag = null; letGo();
+    if (!drag || drag.k !== k) return; const d = drag; drag = null; cardUp = e.timeStamp; letGo();
     if (d.moved < 8 || e.clientY - d.y < -70) playCard(k);
   });
   b.addEventListener('pointercancel', () => { drag = null; letGo(); });
@@ -1548,7 +1573,7 @@ function completeAll() {
   queue = []; setting = []; openPanes = []; recount(); rebuildPanes(); hud();
 }
 function startBuild() {
-  S.started = true; S.done = false; $('#gate').classList.add('gone'); hintEl.classList.remove('on'); M.t0 = T; showStage();
+  S.started = true; S.done = false; $('#gate').classList.add('gone'); hintEl.classList.remove('on'); M.t0 = T; showStage(); loadStates();
   if (reduced) { completeAll(); finish(true); S.day = 1; return; }
   const rng = mulberry32(seed * 7), byR = g => g.panes.map(p => [Math.hypot(p.cx, p.cy) + rng() * 0.06, p]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   for (const g of [...groups.slice(6, 11), ...groups.slice(1, 6), groups[0]]) { g.state = 'building'; queue.push(...byR(g)); }   // rim first, then the petals, the boss last: a rat always has glass under it on the way in
@@ -1699,9 +1724,23 @@ function update(dt) {
   updateSpots(dt);
   hud();
 }
+/* A phone short of memory, or one that put the page away for a while, can take the graphics away and hand them back empty. The still of the
+   ground covers for the glass meanwhile; then everything is sent over again, with whatever was broken still broken. */
+let glLost = false;
+glc.addEventListener('webglcontextlost', e => { e.preventDefault(); glLost = true; glc.style.visibility = 'hidden'; stage.classList.remove('on'); });
+glc.addEventListener('webglcontextrestored', () => {
+  glLost = false; heatTex = null; heatLive = true; initGL(); if (!gl) return;
+  bakeHeights(); rebuildPanes(); rebuildLead();
+  if (plate.on) {
+    uploadPlate(plate.im, plate.hi);
+    for (const n in ST.cur) if (ST.cur[n] && ST.box[n]) repaint(...ST.box[n]);
+    for (const r of ST.rubble) repaint(r.x - r.m, r.y - r.m, r.m * 2, r.m * 2);
+  }
+  glc.style.visibility = ''; requestAnimationFrame(() => requestAnimationFrame(showStage));
+});
 const litArr = new Float32Array(15);
 function render() {
-  if (!gl) return;
+  if (!gl || glLost) return;
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, paneTex);
   if (mipDirty) { gl.generateMipmap(gl.TEXTURE_2D); mipDirty = false; }
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, leadTex); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, hTex);
@@ -1789,7 +1828,11 @@ function drawFx() {
   fx.globalAlpha = 1;
   stage.style.transform = S.shake > 0.01 ? `translate(${((Math.random() - 0.5) * 9 * S.shake).toFixed(1)}px,${((Math.random() - 0.5) * 9 * S.shake).toFixed(1)}px)` : '';
 }
+// Nothing on the move but the wind: a phone then draws half as often, to spare its battery. A 120 Hz phone is held to 60 throughout.
+const calm = () => S.done && T - S.activeAt > 5 && !bodies.length && !flows.length && !sparks.length && !drag;
 function frame(ts) {
+  if (PHONE && ts - pace.at < (calm() ? 30 : 12)) { requestAnimationFrame(frame); return; }
+  if (PHONE && !calm()) keepPace((ts - pace.at) / 1000); pace.at = ts;
   const now = ts / 1000, dt = Math.min(0.1, now - last || 0.016); last = now; T += dt;
   if (Math.min(2, devicePixelRatio || 1) !== L.dpr) layout();
   update(dt); render(); drawFx(); requestAnimationFrame(frame);
@@ -1816,6 +1859,7 @@ fxc.addEventListener('pointermove', e => {
 fxc.addEventListener('pointerleave', () => { S.hover = null; M.hov = null; S.mouseIn = false; lastPtr = null; syncNav(); });
 fxc.addEventListener('click', e => {
   Snd.unlock();
+  if (e.timeStamp - cardUp < 400) return;              // the click a touch screen sends after a tap on a card: the card has left by then, so it lands on the sand and would close what the tap opened
   if (!S.started) return;
   const [ux, uy] = toUnit(e), g = groupAt(ux, uy);
   if (g && g.kind === 'petal') { if (S.sel !== g.k) openSection(g.k, ux, uy); return; }
@@ -1846,7 +1890,7 @@ $('#replay').addEventListener('click', () => {        // break the whole window;
 });
 soundBtn.addEventListener('click', () => { Snd.unlock(); Snd.setOn(!Snd.on); syncSound(); Snd.ui(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeSection(); });
-addEventListener('resize', layout);
+addEventListener('resize', () => { if (innerWidth !== L.W || innerHeight !== L.H) layout(); });
 
 function reset(autostart) {
   clearTimeout(panelTimer); panel.classList.remove('open'); hintEl.classList.remove('on');
@@ -1862,7 +1906,7 @@ reset(false);
 function openFromHash() {
   const h = location.hash.slice(1).toLowerCase(), k = h ? SECTIONS.findIndex(s => s.label.toLowerCase().replace(/[^a-z]/g, '') === h) : -1;
   if (k < 0) return;
-  if (!S.started) { S.started = true; $('#gate').classList.add('gone'); M.t0 = T; showStage(); completeAll(); finish(true); S.day = 1; syncNav(); }
+  if (!S.started) { S.started = true; $('#gate').classList.add('gone'); M.t0 = T; showStage(); loadStates(); completeAll(); finish(true); S.day = 1; syncNav(); }
   if (S.done && S.sel !== k) playCard(k);
 }
 addEventListener('hashchange', openFromHash); openFromHash();
@@ -1873,7 +1917,7 @@ window.__mock = {
   run(seconds, dt = 1 / 60) { for (let t = 0; t < seconds; t += dt) { T += dt; update(dt); } render(); drawFx(); return this.info(); },
   set: (n, k) => setState(n, k), chips: (...a) => chips(...a), draw: () => drawFx(),
   info: () => ({ t: +T.toFixed(2), set: S.setTotal, total: S.total, done: S.done, day: +S.day.toFixed(2), queue: queue.length, bodies: bodies.length,
-    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
+    lit: groups.filter(g => g.state === 'lit').length, gl: !!gl, sel: S.sel, gs: +L.gs.toFixed(2), pace: pace.stop ? 'settled' : 'watching', open: openPanes.length, busy: flows.length, flows: flows.length, lake: +S.lake.toFixed(2), plate: plate.on, fire: M.fire.join(''), door: M.door, hour: M.hour, st: ST.ready ? JSON.stringify(ST.cur) : 'loading', rubble: ST.rubble.length }),
   spots: () => SPOTS.map(s => { const [x, y] = spotPos(s); return { kind: s.kind, i: s.i, x: Math.round(L.cx + x * L.R), y: Math.round(L.cy + y * L.R) }; }),
 };
 })();
