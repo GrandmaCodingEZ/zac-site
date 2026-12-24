@@ -12,6 +12,7 @@ The writing here is aimed at tree service company owners and at anyone looking u
 ## Work
 
 - [The power dialer I built for my own sales calls](https://zacharyspencer.dev/work/power-dialer/): How the dialer works, why it connects a caller the moment a call is answered, the bug that left four people hearing silence, how two callers are kept off the same lead, and the simulated phone network it is tested against.
+- [The caveman on my Discord status](https://zacharyspencer.dev/work/claude-code-card/): A small project. His Discord profile shows when he is working in Claude Code, and a pixel art caveman acts out the status.
 
 ## Writing
 

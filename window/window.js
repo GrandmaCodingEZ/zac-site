@@ -31,6 +31,7 @@ const SECTIONS = [
     <ul><li><a href="${SITE}/work/power-dialer/"><strong>Power dialer</strong><span>Works through a lead list one call at a time, hangs up on voicemails, and connects me when a person says hello. How it works, and what went wrong on the way.</span></a></li>
     <li><strong>Command Center</strong><span>The app I run Zenith Co.'s sales from: leads, replies, booked calls and the pipeline, on my phone.</span></li>
     <li><strong>This window</strong><span>309 panes of glass, drawn in WebGL over a desert rendered in Blender. Break it and it rebuilds itself.</span></li>
+    <li><a href="${SITE}/work/claude-code-card/"><strong>My Discord caveman</strong><span>Shows when I'm working in Claude Code, and acts out what it's doing.</span></a></li>
     <li><a href="https://atreesurgeons.net" rel="noopener"><strong>A Tree Surgeons Enterprise</strong><span>Tampa. My first client: a website, and a text back for every missed call.</span></a></li>
     <li><a href="https://kingstreecare.com" rel="noopener"><strong>King's Tree Service</strong><span>Palm Bay. A website built around a photo estimate form.</span></a></li>
     <li><a href="https://andyspgm.com" rel="noopener"><strong>Andy's PGM</strong><span>Sarasota. The first website for a company that opened in 1988.</span></a></li></ul>` },
