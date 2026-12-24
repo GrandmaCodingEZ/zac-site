@@ -16,26 +16,32 @@ const SITE = 'https://zacharyspencer.dev';
 const LIVE = !!document.getElementById('plain');   // on the real site the page also carries the plain version, the chat and the legal links
 const SECTIONS = [
   { label: 'About', html: `<h2>About</h2>
-    <p>I'm Zachary Spencer. I'm an accountancy student at the University of South Florida and the founder of Zenith Co. I'm based in Tampa, and most people call me Zac.</p>
-    <p>I started by building websites for tree companies, and kept seeing the same thing: the website was rarely what lost the job. A homeowner called while the crew was up a tree, nobody called back for hours, and the work went to whoever answered first.</p>
+    <p>I'm Zac. I study accountancy at the University of South Florida and run Zenith Co., an agency for Florida tree companies, from Tampa.</p>
+    <p>I started by building websites for tree crews. The website was rarely what lost the job. A homeowner called while the crew was up a tree, nobody called back for hours, and the work went to whoever answered first. I've worked on that problem since.</p>
+    <p>I also build my own tools. I made a power dialer because I didn't want to pay for a worse version of it.</p>
     <p><a href="${SITE}/about/">The longer version</a></p>` },
   { label: 'Zenith Co.', html: `<h2>Zenith Co.</h2>
-    <p>The agency does one thing. We run Google and Meta ads for established Florida tree companies, text and call every lead in the company's name, and book the estimate on the owner's calendar.</p>
-    <p>Owners pay for each estimate where the homeowner was actually there, not a monthly retainer. One company per service area.</p>
+    <p>Paid ads for established Florida tree companies. That is the only trade we work with.</p>
+    <p>A homeowner taps an ad and fills out a short form. They get a text right away, and the lead goes to the owner, who calls and sets a time.</p>
+    <p>We bill a flat fee for each estimate where the homeowner was there to walk the job. There is a one-time setup fee and no monthly retainer. While a company's ads are running, we won't run ads for another one whose service area overlaps.</p>
     <p><a href="https://zenithcomarketing.com">zenithcomarketing.com</a></p>` },
   { label: 'Work', html: `<h2>Work</h2>
-    <p>Zenith Co. began with websites for tree companies. These were the first three.</p>
-    <ul><li><strong>A Tree Surgeons Enterprise</strong><span>Tampa</span></li>
-    <li><strong>King's Tree Service</strong><span>Palm Bay</span></li>
-    <li><strong>Andy's PGM</strong><span>Sarasota</span></li></ul>` },
+    <p>Software I built for myself, and websites I built for clients.</p>
+    <ul><li><strong>Power dialer</strong><span>Works through a lead list one call at a time, hangs up on voicemails, and connects me when a person says hello. Twilio, Node.js and SQLite, with more than 2,600 automated checks.</span></li>
+    <li><strong>Command Center</strong><span>The app I run Zenith Co.'s sales from: leads, replies, booked calls and the pipeline, on my phone.</span></li>
+    <li><strong>This window</strong><span>309 panes of glass, drawn in WebGL over a desert rendered in Blender. Break it and it rebuilds itself.</span></li>
+    <li><a href="https://atreesurgeons.net" rel="noopener"><strong>A Tree Surgeons Enterprise</strong><span>Tampa. My first client: a website, and a text back for every missed call.</span></a></li>
+    <li><a href="https://kingstreecare.com" rel="noopener"><strong>King's Tree Service</strong><span>Palm Bay. A website built around a photo estimate form.</span></a></li>
+    <li><a href="https://andyspgm.com" rel="noopener"><strong>Andy's PGM</strong><span>Sarasota. The first website for a company that opened in 1988.</span></a></li></ul>` },
   { label: 'Writing', html: `<h2>Writing</h2>
-    <ul><li><a href="${SITE}/writing/why-i-bill-per-shown-estimate/"><strong>Why I bill tree companies per shown estimate</strong><span>What a retainer, a lead site and a per-estimate fee each get paid for.</span></a></li>
-    <li><a href="${SITE}/writing/first-website-for-a-1988-tree-company/"><strong>What a tree company open since 1988 needed from its first website</strong><span>Building the first site for Andy's PGM in Sarasota, with no stock photos.</span></a></li>
-    <li><a href="${SITE}/writing/photo-estimate-forms/"><strong>Why I put a photo estimate form on tree service websites</strong><span>How a picture of the tree saves an owner-operator a drive.</span></a></li></ul>
+    <ul><li><a href="${SITE}/writing/why-i-bill-per-shown-estimate/"><strong>Why I bill tree companies per shown estimate</strong><span>What a retainer, a lead site and a per-estimate fee each get paid for, and where my model has limits.</span></a></li>
+    <li><a href="${SITE}/writing/first-website-for-a-1988-tree-company/"><strong>What a tree company open since 1988 needed from its first website</strong><span>A page per service, the phone number first, and not one stock photo.</span></a></li>
+    <li><a href="${SITE}/writing/photo-estimate-forms/"><strong>Why I put a photo estimate form on tree service websites</strong><span>How one picture of the tree can save an owner-operator a drive.</span></a></li></ul>
     <p><a href="${SITE}/writing/">All writing</a></p>` },
   { label: 'Contact', html: `<h2>Contact</h2>
-    <p>The quickest way to reach me is a message on LinkedIn.</p>
-    <p>Tampa, FL<br><a href="https://www.linkedin.com/in/zachary-spencer-usf/">linkedin.com/in/zachary-spencer-usf</a>${LIVE ? `<br><a href="mailto:zacharyspenceremail@gmail.com">zacharyspenceremail@gmail.com</a>` : ''}</p>${LIVE ? `
+    <p>A message on LinkedIn is the quickest way to reach me. ${LIVE ? 'Email works too, and both come' : 'It comes'} straight to me.</p>
+    <p><a href="https://www.linkedin.com/in/zachary-spencer-usf/">linkedin.com/in/zachary-spencer-usf</a>${LIVE ? `<br><a href="mailto:zacharyspenceremail@gmail.com">zacharyspenceremail@gmail.com</a>` : ''}<br>Tampa, FL</p>
+    <p>Own a tree company? <a href="https://zenithcomarketing.com">Book a call through Zenith&nbsp;Co.</a></p>${LIVE ? `
     <p class="fine"><a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a></p>` : ''}` },
 ];
 
@@ -1149,7 +1155,7 @@ function hud() {
   const idle = S.done && S.setTotal >= S.total && T - S.activeAt > 5;
   countEl.classList.toggle('idle', idle);
 }
-const TEASE = ['Accountancy student at USF, founder of Zenith Co.', 'Paid ads for Florida tree companies, billed per estimate.', 'The first three tree company websites.', 'Three notes on tree service marketing.', 'How to reach me.'];
+const TEASE = ['Student, founder, and builder of my own tools.', 'Ads for Florida tree companies, billed per shown estimate.', 'Software I built for myself, and websites for clients.', 'Notes from building for tree companies.', 'LinkedIn or email. Both come straight to me.'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'], handEl = $('#hand');
 let drag = null;
 function playCard(k) {

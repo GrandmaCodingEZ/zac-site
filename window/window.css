@@ -13,10 +13,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#2a1a10;color:var(--in
 /* Until the ground picture has loaded, a small still of the same ground at night stands in for it, laid out exactly as the canvas lays out the plate
    (window.js layout(): the plate is 7 x 5.4 window radii, centred on the window; tall screens turn it on its side). The canvas fades in over it. */
 #stage{position:fixed;inset:0;will-change:transform;--vh:1vh;--R:min(21.3vw,calc(34.5 * var(--vh)));--cy:calc(43.5 * var(--vh));
-  background:#262122 url(back.webp?v=20261222m) no-repeat calc(50vw - 3.5 * var(--R)) calc(var(--cy) - 2.7 * var(--R)) / calc(7 * var(--R)) calc(5.4 * var(--R))}
+  background:#262122 url(back.webp?v=20261223a) no-repeat calc(50vw - 3.5 * var(--R)) calc(var(--cy) - 2.7 * var(--R)) / calc(7 * var(--R)) calc(5.4 * var(--R))}
 @supports (height:1dvh){#stage{--vh:1dvh}}
 @media (max-width:699px){#stage{--R:min(42vw,calc(27 * var(--vh)));--cy:calc(40 * var(--vh))}}
-@media (orientation:portrait){#stage{background-image:url(back-p.webp?v=20261222m);background-position:calc(50vw - 2.7 * var(--R)) calc(var(--cy) - 3.5 * var(--R));background-size:calc(5.4 * var(--R)) calc(7 * var(--R))}}
+@media (orientation:portrait){#stage{background-image:url(back-p.webp?v=20261223a);background-position:calc(50vw - 2.7 * var(--R)) calc(var(--cy) - 3.5 * var(--R));background-size:calc(5.4 * var(--R)) calc(7 * var(--R))}}
 #gl{opacity:0;transition:opacity .9s ease}
 #stage.on #gl{opacity:1}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -60,7 +60,7 @@ a{color:inherit}
   box-shadow:inset 0 0 calc(var(--cw) * .1) rgba(0,0,0,.55)}
 .card .name{position:relative;z-index:1;flex:none;width:112%;margin-top:-7%;padding:3.5% 0 4.5%;text-align:center;font-family:var(--serif);font-weight:600;font-size:calc(var(--cw) * .135);line-height:1;color:#33200f;
   background:linear-gradient(180deg,#eadbbd,#c7ad85);box-shadow:inset 0 1px 0 rgba(255,250,235,.7),inset 0 -1px 0 rgba(80,50,22,.5);text-shadow:0 1px 0 rgba(255,250,235,.6)}
-.card .txt{flex:1;display:flex;align-items:center;padding:0 9%;font-size:calc(var(--cw) * .072);line-height:1.32;color:#e9dcc2;text-align:center}
+.card .txt{flex:1;display:flex;align-items:center;padding:0 9%;font-size:calc(var(--cw) * .072);line-height:1.32;color:#e9dcc2;text-align:center;text-wrap:balance}
 .card .num{flex:none;margin-bottom:5%;font-family:var(--serif);font-size:calc(var(--cw) * .1);letter-spacing:.14em;color:var(--tint2);opacity:.85}
 .card .back .cin{justify-content:center;background:
   radial-gradient(circle at 50% 50%,transparent 0 23%,rgba(90,60,30,.4) 23.5% 25%,transparent 25.5% 33%,rgba(90,60,30,.3) 33.5% 34.5%,transparent 35%),
@@ -76,7 +76,7 @@ a{color:inherit}
 
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
 h1{font-family:var(--serif);font-weight:600;font-size:clamp(42px,6.4vw,84px);line-height:1;margin:0 0 16px;color:#fbefd6;text-shadow:0 2px 18px rgba(10,6,14,.6)}
-.tag{font-size:16px;line-height:1.5;color:#e2d3b3;margin:0 auto 24px;max-width:34em}
+.tag{text-wrap:balance;font-size:16px;line-height:1.5;color:#e2d3b3;margin:0 auto 24px;max-width:34em}
 .btn{display:inline-block;font-family:var(--serif);font-weight:600;font-size:19px;padding:11px 28px 13px;border-radius:8px;color:#33200f;background:var(--stone);
   box-shadow:inset 0 0 0 1px rgba(70,44,20,.55),inset 0 1.5px 0 rgba(255,246,225,.75),0 5px 0 #6b5236,0 12px 20px rgba(10,6,14,.5);transition:transform .15s,box-shadow .15s,filter .2s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:inset 0 0 0 1px rgba(70,44,20,.55),inset 0 1.5px 0 rgba(255,246,225,.75),0 7px 0 #6b5236,0 16px 24px rgba(10,6,14,.5),0 0 44px rgba(255,196,120,.35)}
